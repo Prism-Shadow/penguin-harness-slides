@@ -23,6 +23,8 @@ At presentation size, read the title, look at the visual and read each line arou
 
 Keep release status, links to the full talk, and download, copy or edit controls on the archive website. Apply this to editable previews as well as the distributed PowerPoint and PDF. The community slide may carry the project links and QR codes requested by the speaker.
 
+Fix the title, body origin, and folio to the same guides on content slides. When a section compares two implementations, keep each implementation in the same column and use the same color on the overview, architecture and benchmark pages. Move the pieces of a diagram together so its internal relationships survive alignment.
+
 ## Draw the scene in the approved Q-style
 
 Use the support-policy illustration on slide 16 of the [PyTorch Day deck](../../../decks/pytorch-day-china-2026/) as the character reference. Draw compact, two- to three-head-tall figures with rounded silhouettes, dark navy outlines and simple faces. Show emotion through the eyebrows, mouth and pose. Use a white background with mint, lavender and small coral accents. Give the character one legible action and only the props needed to recognize it. For instance, the engineer edits one instruction between a successful receipt check and a failed billing case.
