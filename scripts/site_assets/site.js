@@ -67,6 +67,64 @@
       updateThemeControl();
     });
 
+    const copySelector = "[data-copy], .copy-outline";
+    for (const button of document.querySelectorAll(copySelector)) button.hidden = false;
+    const notice = document.querySelector(".copy-notice");
+    let noticeTimer;
+    function announce(message) {
+      clearTimeout(noticeTimer);
+      notice.textContent = message;
+      noticeTimer = setTimeout(() => { notice.textContent = ""; }, 2400);
+    }
+    function outlineText() {
+      const lines = [];
+      function collect(list, depth) {
+        for (const item of list.children) {
+          const row = item.firstElementChild;
+          lines.push("  ".repeat(depth) + "- " + row.querySelector(".slide-title,.group-heading").textContent);
+          if (item.classList.contains("group")) collect(item.lastElementChild, depth + 1);
+        }
+      }
+      for (const list of document.querySelectorAll("#outline > ul")) collect(list, 0);
+      return lines.join("\n");
+    }
+    document.addEventListener("click", async event => {
+      const button = event.target.closest(copySelector);
+      if (!button) return;
+      const heading = document.getElementById(button.dataset.copy);
+      const text = heading ? heading.textContent : outlineText();
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const field = document.createElement("textarea");
+        field.value = text;
+        field.className = "clipboard-field";
+        document.body.append(field);
+        field.select();
+        let copied = false;
+        try { copied = document.execCommand("copy"); } catch { /* Keep the selection available. */ }
+        if (!copied) {
+          if (heading) {
+            field.remove();
+            const range = document.createRange();
+            range.selectNodeContents(heading);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+          } else {
+            field.classList.add("manual-copy");
+            field.addEventListener("blur", () => field.remove(), {once: true});
+          }
+          announce(chinese ? "已选中文字，请使用系统复制" : "Text selected. Use your device’s Copy command.");
+          return;
+        }
+        field.remove();
+        button.focus({preventScroll: true});
+      }
+      const kind = heading ? (chinese ? "标题" : "Title") : (chinese ? "大纲" : "Outline");
+      announce(chinese ? "已复制" + kind : kind + " copied");
+    });
+
     const jump = document.querySelector(".jump");
     if (jump) {
       const jumpForm = jump.closest("form");

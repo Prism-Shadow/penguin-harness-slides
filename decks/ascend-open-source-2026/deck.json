@@ -3,7 +3,8 @@
   "editions": [
     {
       "file": "LlamaFactory-Ascend-RSI-2026-12-12.pptx",
-      "template": "penguinharness/default.pptx"
+      "template": "penguinharness/default.pptx",
+      "match_outline_titles": "zh"
     }
   ]
 }

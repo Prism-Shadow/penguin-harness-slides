@@ -104,7 +104,8 @@ class PagesTests(unittest.TestCase):
         self.assertIn('type="number" inputmode="numeric" min="1" max="2"', en)
         self.assertIn('class="slide-title">Question</span>', en)
         self.assertIn('href="../../../decks/conference-talk/index.html"', en)
-        self.assertIn('<strong class="group-heading">Opening</strong><ul id="items-section-1">', en)
+        self.assertIn('class="group-heading">Opening</strong>', en)
+        self.assertIn('<ul id="items-section-1">', en)
         self.assertIn('<li class="slide" id="slide-1">', en)
         self.assertNotIn('class="section-nav"', en)
         self.assertNotIn('type="checkbox"', en)
@@ -123,6 +124,21 @@ class PagesTests(unittest.TestCase):
         zh = (self.out / "zh/decks/conference-talk/index.html").read_text()
         self.assertIn("https://github.com/example/slides/edit/main/decks/conference-talk/docs/outline.md", zh)
 
+    def test_copy_and_edit_target_each_localized_markdown_title(self):
+        self.en.write_text("\n" + self.english.replace("    - Case study", "\n    - Case study"))
+        with contextlib.redirect_stdout(io.StringIO()):
+            pages.build(self.root, self.out, "example/slides")
+        for lang, file, leaf_line in (("en", "outline.en.md", 6), ("zh", "outline.md", 4)):
+            text = (self.out / lang / "decks/conference-talk/index.html").read_text()
+            self.assertEqual(text.count('data-copy='), 6)
+            self.assertIn('data-copy="talk-title"', text)
+            self.assertIn('data-copy="title-section-1-1-1"', text)
+            self.assertIn(f'edit/main/decks/conference-talk/docs/{file}#L{leaf_line}"', text)
+            self.assertIn('class="github-link" href="https://github.com/example/slides"', text)
+            catalog = (self.out / lang / "index.html").read_text()
+            self.assertIn('data-copy="title-conference-talk"', catalog)
+            self.assertIn('class="github-link" href="https://github.com/example/slides"', catalog)
+
     def test_inline_outline_preserves_its_only_copy_of_the_notes(self):
         deck = pages.read_deck(self.folder)
         deck.sources = {}
@@ -138,7 +154,7 @@ class PagesTests(unittest.TestCase):
         self.assertEqual(deck.groups[0]["slide"], 1)
         self.assertEqual(deck.groups[1]["children"][0]["slide"], 2)
         html = pages.outline_content(deck, "en", "example/slides", "en")
-        self.assertIn('<ul id="outline" class="outline"><li class="slide" id="slide-1">', html)
+        self.assertIn('<ul class="outline"><li class="slide" id="slide-1">', html)
         self.assertEqual(html.count('id="slide-'), 2)
 
     def test_translation_structure_and_slide_order(self):
