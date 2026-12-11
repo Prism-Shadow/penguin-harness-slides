@@ -2,7 +2,7 @@
   - **01. LlamaFactory × 昇腾：RSI 智能体驱动超节点训练共创** — Yaowei Zheng，LlamaFactory Maintainer, PrismShadow CTO。
   - **02. 通用模型或智能体无法满足垂域业务知识需求，而调优流程复杂** — 顾客收到碎杯后申请换货。模型要理解政策并补齐凭证，智能体还要找到订单，完成理赔或转交审核。
   - LlamaFactory 昇腾优化全景
-    - **03. LlamaFactory 支持昇腾平台多项优化技术** — HyperParallel 通过多维并行、分片和通信预取提升吞吐；FSDP Turbo 通过专家并行、低精度和算子融合缩短单步耗时。两栏分别列出模型、对照基线和起止值，下方汇总 100 多个模型的训练适配、Atlas 950 全参 SFT 验证及 RSI 共创流程。
+    - **03. LlamaFactory 支持昇腾平台多项优化技术** — HyperParallel 预取参数，让通信与计算重叠。FSDP Turbo 对普通层和专家层分别分片。两组实测分别报告吞吐提升 42.3% 和单步耗时下降 13.5%。
     - **04. 适配不同模型的后训练融合加速算子** — 九个模型家族可选训练阶段、参数更新方式、分布式后端和 NPU 融合算子。
     - **05. HyperParallel / FSDP Turbo 分布式加速方案** — 前者用预取、融合和卸载优化分布式训练，后者用 EP、EFSDP 和融合算子训练 MoE 模型。
     - **06. 加速方案实现更高吞吐和更小显存占用** — Qwen3-30B-A3B 与 PyTorch FSDP2 比吞吐。Qwen3.5-35B-A3B 比较 eager 和 fused 两种实现的每步耗时。另两项对照分别报告千亿模型较 Megatron 吞吐提升 10%、较业界 FSDP 显存节省 5%–10%。
