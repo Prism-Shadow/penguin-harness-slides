@@ -1,0 +1,13 @@
+{
+  "title": "RSI with LlamaFactory: Autonomous Qwen3.8 Post-Training on Domain Tasks",
+  "editions": [
+    {
+      "file": "PyTorch-Day-China-2026.pptx",
+      "template": "pytorch-day-china-2026/official.pptx"
+    },
+    {
+      "file": "PenguinHarness-edition.pptx",
+      "template": "penguinharness/default.pptx"
+    }
+  ]
+}

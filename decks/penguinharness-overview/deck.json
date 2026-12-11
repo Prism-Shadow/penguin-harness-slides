@@ -1,0 +1,9 @@
+{
+  "title": "PenguinHarness",
+  "editions": [
+    {
+      "file": "PenguinHarness-overview.pptx",
+      "template": "penguinharness/default.pptx"
+    }
+  ]
+}

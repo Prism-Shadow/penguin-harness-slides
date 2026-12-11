@@ -1,0 +1,55 @@
+name: Release a slide deck
+on:
+  push:
+    tags: ['deck/*/v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing deck/<deck-id>/vMAJOR.MINOR.PATCH tag
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: slide-release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          persist-credentials: false
+      - name: Resolve the tagged presentation
+        run: |
+          echo "DECK=$(python3 scripts/catalog.py resolve-tag "$TAG")" >> "$GITHUB_ENV"
+      - name: Install PDF renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libreoffice-impress fonts-liberation fonts-noto-cjk
+      - name: Build the selected editions
+        run: |
+          if test -f "decks/$DECK/requirements.txt"; then
+            python3 -m venv "$RUNNER_TEMP/slide-venv"
+            source "$RUNNER_TEMP/slide-venv/bin/activate"
+            python -m pip install -r "decks/$DECK/requirements.txt"
+          fi
+          python3 scripts/catalog.py build "$DECK" --out dist/release --pdf
+      - name: Publish verified assets
+        run: |
+          cd dist/release
+          sha256sum -c SHA256SUMS
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            if [ "$(gh release view "$TAG" --json isDraft --jq '.isDraft')" = false ]; then
+              echo "Release already published."
+              exit 0
+            fi
+          else
+            gh release create "$TAG" --verify-tag --draft --title "$DECK ${TAG##*/}" --notes-file "../../decks/$DECK/RELEASE.md"
+          fi
+          gh release upload "$TAG" --clobber ./*
+          gh release edit "$TAG" --draft=false --latest=false

@@ -1,0 +1,31 @@
+# Adding or releasing a deck
+
+1. Upload the original reusable PowerPoint to `templates/<template-id>/`. Keep the template separate from the completed presentation.
+2. Create `decks/<deck-id>/` for the talk or customer audience. A deck ID uses lowercase letters, digits and hyphens. Create the finished slide edition in PowerPoint from its master and save the editable file in that directory. For several templates, author one edition per template. Keep all typography, diagrams, citations and presenter notes in the editable file.
+3. Add a deck.json as below, a README for the audience and source materials, and RELEASE.md with notes for the release. Each edition names the template it uses. The publisher packages all declared editions, their templates and checksums, and renders a PDF for each finished PPTX.
+4. Run the validation and build commands below. Open the exported slides, check the sources and confirm that the notes match the presentation. Update the README catalog when you add a new talk.
+
+```json
+{
+  "title": "Example talk",
+  "editions": [
+    {"file": "Example.pptx", "template": "example/master.pptx"}
+  ]
+}
+```
+
+```sh
+python3 scripts/catalog.py check
+python3 scripts/catalog.py build example-talk --out dist/example-preview
+# Include PDFs when LibreOffice Impress is installed
+python3 scripts/catalog.py build example-talk --pdf --out dist/example-with-pdf
+```
+
+Publish the reviewed commit with a tag unique to the deck. Update RELEASE.md before tagging. After a change to one talk, increment that talk's version only.
+
+```sh
+git tag deck/example-talk/v0.1.0
+git push origin deck/example-talk/v0.1.0
+```
+
+The release workflow checks out that tag, builds the named deck and publishes the PPTX, PDF, original template files and SHA256SUMS. A manual workflow run can retry the same tag. A published release stays fixed. Use a new patch tag to ship a correction. CI validates manifests on pull requests and main.
