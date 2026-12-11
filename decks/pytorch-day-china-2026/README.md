@@ -1,25 +1,31 @@
 # RSI with LlamaFactory: Autonomous Qwen3.8 Post-Training on Domain Tasks
 
-English. 16 slides with 20 minutes of timed speaker notes. Presenter: **Yaowei Zheng**.
+English. 31 slides with 20 minutes of timed speaker notes. Presenter: **Yaowei Zheng**.
 
 [中文逐页大纲](docs/slide-outline.md) · [English slide outline](docs/slide-outline.en.md) · [Event details](https://pytorch.org/event/pytorch-day-china-2026/)
 
 Download **PyTorch-Day-China-2026.pptx** for the conference or its PDF for submission. The PenguinHarness edition uses the project template and follows the same talk.
 
-LlamaFactory and PenguinHarness each begin with an engineering problem, show the architecture and work through an example. The domain-routing experiment begins on slide 12. Qwen3.8 is the post-training target. The public reference run uses Qwen3.5-0.8B, with 85.0% validation answering accuracy, 70.7% held-out test answering accuracy and 17.4% lower test answering-model cost than always using hy4. [Router Lab evidence](https://github.com/Prism-Shadow/penguin-harness-llm-dev/tree/bb0bb92fc061e81d1dac98d77bf16aaa70c373fb/router-lab)
+LlamaFactory and PenguinHarness each begin with an engineering problem, show the architecture and work through an example. The domain-routing experiment begins on slide 24. Qwen3.8 is the post-training target. The public reference run uses Qwen3.5-0.8B, with 85.0% validation answering accuracy, 70.7% held-out test answering accuracy and 17.4% lower test answering-model cost than always using hy4. [Router Lab evidence](https://github.com/Prism-Shadow/penguin-harness-llm-dev/tree/bb0bb92fc061e81d1dac98d77bf16aaa70c373fb/router-lab)
 
 ## Speaker timing
 
 | Slides | Time | Subject |
 | --- | --- | --- |
-| 1–5 | 0:00–5:45 | LlamaFactory architecture, QLoRA, Web UI and CLI, Qwen4 and HyperParallel |
-| 6–10 | 5:45–11:25 | File-centered agent management, caching, RSI and custom apps |
-| 11 | 11:25–12:15 | Open-source projects and integrations |
-| 12–16 | 12:15–20:00 | Routing task, data preparation, autonomous trials, results and resource use |
+| 1–2 | 0:00–1:00 | Why general models and agents need domain tuning |
+| 3–12 | 1:00–7:10 | LlamaFactory: a unified interface, memory efficiency, ease of use, then HyperParallel and Qwen4 |
+| 13–21 | 7:10–12:40 | PenguinHarness: a shared runtime, agent self-improvement and a personal OS |
+| 22–23 | 12:40–13:40 | Open-source reach, contributors and public platform examples |
+| 24–30 | 13:40–19:35 | Routing objective, environment, dataset, autonomous trials, measured outcomes and resource use |
+| 31 | 19:35–20:00 | Project repositories and the PenguinHarness WeChat group |
 
 ## Source notes
 
 The architecture figure is from the [LlamaFactory paper, Figure 1](https://aclanthology.org/2024.acl-demos.38.pdf#page=3). The [hardware table](https://github.com/hiyouga/LlamaFactory/blob/6f0ec85c4aca070985c00aaf9f4984f6d84bc759/README.md#hardware-requirement) lists 16 GB for 2-bit and 24 GB for 4-bit QLoRA on a 30B model.
+
+LlamaFactory's public Qwen4 recipes include native full SFT and LoRA on Ascend. The matched 16-device comparison ran BF16 full SFT for 30 steps, with TP and EP disabled for that model. [Qwen4 model integration](https://github.com/hiyouga/LlamaFactory/pull/11064) · [HyperParallel comparison](https://github.com/hiyouga/LlamaFactory/pull/11083)
+
+The project-reported figures in the talk are 3M+ downloads, 500+ supported models, 13,000+ community-trained models and a No. 1 daily GitHub Trending appearance. Platform sources include the OpenAI gpt-oss resource list, an AMD ROCm notebook, the NVIDIA RTX AI Toolkit and an AWS SageMaker HyperPod case study. [OpenAI](https://github.com/openai/gpt-oss/blob/main/awesome-gpt-oss.md) · [AMD](https://github.com/ROCm/gpuaidev/blob/main/docs/notebooks/fine_tune/llama_factory_llama3.ipynb) · [NVIDIA](https://github.com/NVIDIA/RTX-AI-Toolkit) · [AWS](https://aws.amazon.com/blogs/machine-learning/how-apoidea-group-enhances-visual-information-extraction-from-banking-documents-with-multimodal-models-using-llama-factory-on-amazon-sagemaker-hyperpod/)
 
 The [training log](https://github.com/Prism-Shadow/penguin-harness-llm-dev/blob/bb0bb92fc061e81d1dac98d77bf16aaa70c373fb/router-lab/results/predictions/s-lora16/trainer_log.jsonl) records 4 min 14 s. The GPU capacity was 32 GB. Across 6,000 labeling calls, the [answer records](https://github.com/Prism-Shadow/penguin-harness-llm-dev/blob/bb0bb92fc061e81d1dac98d77bf16aaa70c373fb/router-lab/data/answers.jsonl) contain 1,454,496 prompt tokens and 8,533,156 completion tokens. The separate [workbench learning-rate comparison](https://github.com/Prism-Shadow/penguin-harness-llm-dev/blob/bb0bb92fc061e81d1dac98d77bf16aaa70c373fb/router-lab/manual/src/slides/en/a-retrain-compare.json) took 14 minutes.
 

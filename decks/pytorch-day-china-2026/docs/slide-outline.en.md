@@ -2,60 +2,106 @@
 
 PyTorch Day China 2026 · 2026-12-12 · Yaowei Zheng · 20 minutes
 
-## Opening · 0:00–0:25
+Opening 0:00–1:00 · LlamaFactory 1:00–7:10 · PenguinHarness 7:10–12:40 · Open source 12:40–13:40 · AutoResearch 13:40–19:35 · Closing 19:35–20:00
 
-- **01. RSI with LlamaFactory: Autonomous Qwen3.8 Post-Training on Domain Tasks** — Yaowei Zheng opens with two engineering questions. How can a team add a new model without rewriting its trainer, and how can it build a new agent without rewriting its runtime?
+## Title slide
 
-## LlamaFactory · 0:25–5:45
+- **01. RSI with LlamaFactory: Autonomous Qwen3.8 Post-Training on Domain Tasks** — Yaowei Zheng presents LlamaFactory and PenguinHarness, two open-source projects for tuning models and the agents that operate them.
 
-### One trainer across models, methods and hardware
+## The problem: models and agents need tuning, yet environments are hard to configure and algorithms are hard to reproduce
 
-- **02. How can one trainer support hundreds of models?** — Trace Figure 1 of the LlamaFactory paper from the Model Loader and Data Worker to the Trainer. Model-specific adapter placement, dataset alignment and device execution each have their own interface, so supervised fine-tuning and preference training can reuse them.
+- **02. Domain tasks expose gaps in models and agents** — A model may miss a support team’s escalation rule and an agent may call the wrong tool, yet reproducing a fix requires the same examples, training environment, algorithm and evaluation criteria.
 
-### Memory and usability
+## LlamaFactory: unified, efficient and easy-to-use model fine-tuning
 
-- **03. How does a 30B model fit on one GPU?** — In a Transformer attention projection, QLoRA freezes the quantized base weights and trains two small LoRA matrices. LlamaFactory estimates 16 GB for a 30B model at 2-bit precision and 24 GB at 4-bit precision.
+### One interface for models, algorithms and hardware
 
-- **04. Two ways to start the same training job** — A researcher chooses a model and dataset in LlamaBoard without writing code. Given a natural-language request, an agent prepares the data, writes a YAML recipe, launches the same job through the CLI and reads its logs.
+- **03. Custom training code breaks across combinations** — When model loading, data conversion and device execution share one training script, every new combination of model, tuning method and hardware introduces another path to test and maintain.
 
-### Recent integrations
+- **04. One training stack for 500+ models** — The Model Loader, Data Worker and Trainer separate model details and data formats from the training loop, so 500+ supported models can reuse methods such as SFT, DPO and ORPO and optimization options such as Adam, Muon and GaLore.
 
-- **05. Qwen4 and HyperParallel in LlamaFactory** — Qwen4-35B-A3B uses the existing supervised fine-tuning path, and the merged HyperParallel FSDP2 integration shards model state across devices. Further work covers tensor and expert parallelism.
+- **05. Qwen4 uses the same training interface** — Full fine-tuning and LoRA use the same recipe interface after Qwen4 is integrated, and the published Qwen4-35B-A3B supervised fine-tuning run demonstrates the Ascend path.
 
-## PenguinHarness · 5:45–11:25
+### Reducing memory use with quantization and LoRA
 
-### One runtime for many agents
+- **06. Why full fine-tuning runs out of memory** — Each trainable parameter needs space for its weight, gradient and optimizer state, and the training run also needs memory for the activations it will use in backpropagation.
 
-- **06. How can one harness run different agents?** — A coding agent and an operations agent share one execution loop. Each agent can inspect and edit files that define its model, instructions and tools, then extend its capabilities through MCP, Skills or the CLI.
+- **07. Inside a Transformer with QLoRA** — A Transformer projection combines frozen quantized weights with a trainable low-rank update, while fused kernels can combine operations and reduce the temporary data moved through GPU memory.
 
-- **07. A smaller toolset reduces repeated input** — Seven built-in tools cover common file and shell operations. Loading extra tools on demand keeps requests short, and a stable prompt prefix can reduce repeated input costs when the provider serves a cache hit.
+- **08. A 30B model on a 16 GB GPU** — LlamaFactory’s hardware table estimates 16 GB for a 30B model with 2-bit QLoRA and 24 GB with 4-bit QLoRA, with actual needs depending on sequence length and microbatch size.
 
-### Tuning and evaluating agents
+### Easier fine-tuning through a visual interface and CLI
 
-- **08. Different agents propose and evaluate each change** — An optimizer proposes a change to a prompt, skill or tool, a target agent runs the same tasks, and an evaluator scores the outputs before a snapshot is accepted. Over 20 recursive self-improvement algorithms share this workflow, including OPRO, APE and ACE.
+- **09. The work before the first training step** — Before a first run, the user must match drivers and dependencies, format the dataset and choose compatible settings for the model, adapter and training method.
 
-- **09. What does a better agent cost?** — On GDPevo, few-shot skill evolution raised held-out accuracy on a fixed DeepSeek setup from 43.58% to 48.79%. In a separate 15-task comparison, PenguinHarness with DeepSeek solved 10 tasks for $0.55, and Codex with GPT-5.5 solved 8 for $19.41.
+- **10. One Docker image, two ways to train** — The Docker image supplies the training environment, LlamaBoard lets a researcher configure and launch a run without code, and the CLI lets an agent rerun the saved recipe.
 
-### Custom agent applications
+- **11. Vibe fine-tuning with a coding agent** — Given a request such as “fine-tune this model on our support examples,” a coding agent prepares the data, writes the recipe, launches training and reads the logs to identify the next change.
 
-- **10. A personal OS for agent applications** — The presentation editor and the LlamaFactory training workbench give users two different interfaces on the same runtime. A new workbench installs as a plugin and can update its interface in place through hot module replacement (HMR).
+### Recent updates
 
-## The open-source community · 11:25–12:15
+- **12. Qwen4 and HyperParallel on Ascend** — HyperParallel adds FSDP2, with TP and EP integration under way and EP validated on Qwen3, while the reported 16-device Qwen4-35B-A3B run took 4.71 seconds per step versus 17.38 with native training, with TP and EP disabled in that run.
 
-- **11. An open-source community around both projects** — The December 12, 2026 snapshot lists 76.5k stars and 294 contributors for LlamaFactory, and 3.75k stars and 39 contributors for PenguinHarness. NVIDIA, AMD, AWS and Alibaba Cloud publish tools, examples or guides that use LlamaFactory.
+## PenguinHarness: a continuously evolving Harness OS
 
-## Autonomous post-training on domain tasks · 12:15–20:00
+### A shared foundation for agent apps at lower cost
 
-### Routing objective and training workflow
+- **13. Every team needs a different agent** — A coding agent needs repositories and tests while an operations agent needs mail and messaging, yet both teams end up rebuilding the loop that selects a model, calls tools and records results.
 
-- **12. When is a question worth a stronger model call?** — A small Qwen router estimates the risk that hy4-flash will answer incorrectly, sending higher-risk questions to hy4 with thinking. Qwen3.8 is the post-training target, and the publicly measured reference checkpoint is Qwen3.5-0.8B.
+- **14. An agent can edit its own harness** — A stable agent loop reads editable files for models, instructions and tools, so an agent can create a variant of itself or extend what it can do through Skills, CLI commands and MCP servers.
 
-- **13. The agent runs the post-training workflow** — Given a prepared GPU environment, the agent builds error-risk labels from three flash answers per question, downloads the checkpoint and trains rank-16 LoRA for three epochs. It uses 800 questions for training, 200 for validation and 300 for the held-out test.
+- **15. Connect your agent to enterprise tools** — An agent can generate a Skill or MCP connector for Gmail, Slack or Feishu on demand, while seven built-in tools and a reusable prompt prefix keep repeated calls smaller and eligible for caching.
 
-### What the trials showed
+### Easier agent tuning through self-improvement
 
-- **14. Why the agent kept the original learning rate** — In the published workbench trial, halving the learning rate to 5e−5 gave a validation loss of 0.1684 and doubling it to 2e−4 gave 0.1687. The original 1e−4 setting had the lowest loss at 0.1647, so the agent kept it.
+- **16. Did that prompt change really help?** — Trying prompts and skills by hand takes repeated runs, and an apparent gain on a familiar example can disappear on new tasks unless candidates face the same evaluation.
 
-- **15. Routing cut test answering cost by 17.4%** — The router sent 88 of 300 test questions to flash, cutting answering cost from CNY 14.76 to 12.20. Test accuracy was 70.7% versus 72.3% with hy4 on every question (212 versus 217 correct), and validation accuracy was 85.0% versus 86.0%.
+- **17. One loop for 20+ RSI algorithms** — The optimizer proposes a change, the target agent runs it and the evaluator scores it across 20+ RSI algorithms, while the GDPevo paper shows how a multi-agent pipeline generates training and evaluation tasks.
 
-- **16. What the public run recorded** — On one 32 GB GPU, 150 training steps including validation took 4 min 14 s. Labeling consumed 9.99M tokens across 6,000 calls, and the separate learning-rate trial took 14 min. Training-split answering accuracy, peak VRAM, end-to-end time and orchestration-agent tokens were not reported.
+- **18. What improved, and what did it cost?** — Few-shot skill evolution raised held-out GDPevo accuracy from 43.58% to 48.79% on a fixed DeepSeek stack, while in a separate 15-task comparison PenguinHarness with DeepSeek solved 10 for $0.55 and Codex with GPT-5.5 solved 8 for $19.41.
+
+### A personal OS for building the apps you imagine
+
+- **19. A chat box cannot serve every workflow** — Editing a slide calls for a canvas and reviewing a training run calls for curves and logs, yet delivering either through an SDK can mean building a new interface and wiring up the runtime again.
+
+- **20. An installable workbench for each task** — PenguinHarness acts as a small OS for agents by isolating workbench plugins and hot-updating each interface in place, a design the project reports has supported more than 100 workbenches.
+
+- **21. A slide editor and a training workbench** — The app store offers a presentation editor with a slide canvas and a LlamaFactory workbench with training controls, and users can build and install their own applications the same way.
+
+## Open-source achievements
+
+- **22. What the open-source community has built** — LlamaFactory reports 3M+ downloads, 500+ supported models, 13k+ community-trained models and a GitHub Trending number-one appearance, with 76.5k stars and 294 contributors compared with 3.75k stars and 39 contributors for PenguinHarness.
+
+- **23. Where teams use LlamaFactory** — OpenAI lists a LlamaFactory fine-tuning example among its gpt-oss resources, alongside documented LlamaFactory tools, examples or guides from AMD ROCm, NVIDIA RTX, AWS SageMaker and Alibaba Cloud.
+
+## An AutoResearch experiment in autonomous model post-training
+
+### Training objective
+
+- **24. When is a stronger model worth calling?** — The public experiment trains a Qwen3.5-0.8B router to send low-risk questions to hy4-flash and high-risk questions to hy4 with thinking, allowing the trade-off between answer quality and cost to be measured against always using hy4.
+
+### Training workflow
+
+#### Environment setup
+
+- **25. Give the agent a GPU and a workbench** — In the workbench setup, DeepSeek V4.1 Flash drives the PenguinHarness agent, which can fetch models, call the LlamaFactory CLI and inspect results inside a pinned training container on one GPU.
+
+#### Prepare and validate the dataset
+
+- **26. Build the dataset from six public sources** — The agent draws questions from SuperGPQA, MMLU-Pro, MATH-500, AIME 2025, Big-Math and WebInstruct, grades three flash samples per question against verifiable answers, then uses 800 training, 200 validation and 300 held-out test items.
+
+#### Train, validate, adjust and retrain
+
+- **27. How the agent tested three learning rates** — In a workbench trial, the agent halved the baseline rate of 1e−4, saw validation loss rise from 0.1647 to 0.1684, then tried 2e−4 and saw 0.1687, so it kept the original setting.
+
+#### Training results
+
+- **28. Which training checkpoint did we keep?** — With rank-16 LoRA, a 1e−4 learning rate and three epochs, the published run ended at step 150 with training-interval loss 0.1547 and validation loss 0.1633, and selected the checkpoint from step 125.
+
+- **29. Routing cut test answering cost by 17.4%** — Sending 88 of 300 test questions to flash cut answering cost from CNY 14.76 to 12.20 and correct answers from 217 to 212 (72.3% to 70.7%), with validation accuracy at 85.0% versus 86.0% for always using hy4.
+
+- **30. What one run consumed** — The trainer took 4 min 14 s including validation on one 32 GB GPU, 6,000 labeling calls used 9.99M tokens and the separate learning-rate trials took 14 min, while peak memory, total elapsed time and agent token use were unreported.
+
+## Closing slide
+
+- **31. Build RSI infrastructure with us** — Explore the LlamaFactory and PenguinHarness GitHub projects or scan the PenguinHarness WeChat group QR code to share a training recipe, contribute an evaluation task or discuss a new agent application.

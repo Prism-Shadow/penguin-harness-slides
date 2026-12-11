@@ -1,5 +1,7 @@
-English. 16 slides with 20 minutes of timed speaker notes. Presenter: **Yaowei Zheng**.
+# PyTorch Day China 2026 v0.3.0
 
-Download **PyTorch-Day-China-2026.pptx** for the conference or its PDF for submission. The PenguinHarness edition uses the project template and follows the same talk.
+English conference and PenguinHarness editions, each with 31 slides and 20 minutes of speaker notes. Presenter: **Yaowei Zheng**.
 
-LlamaFactory and PenguinHarness each begin with an engineering problem, show the architecture and work through an example. The domain-routing experiment begins on slide 12. Qwen3.8 is the post-training target. The public reference run uses Qwen3.5-0.8B, with 85.0% validation answering accuracy, 70.7% held-out test answering accuracy and 17.4% lower test answering-model cost than always using hy4. [Router Lab evidence](https://github.com/Prism-Shadow/penguin-harness-llm-dev/tree/bb0bb92fc061e81d1dac98d77bf16aaa70c373fb/router-lab)
+The talk follows the speaker’s seven-part outline. Each LlamaFactory and PenguinHarness capability gets its own problem, implementation and example. The results section follows the Qwen3.5-0.8B router from environment setup and dataset construction through learning-rate trials, checkpoint selection, answering cost and resource use.
+
+Both editions include the Connect Anything diagram, the GDPevo paper’s first page, the two application screenshots and the PenguinHarness WeChat invitation from the previous public talk. The editable PowerPoints, PDFs and original templates are attached below.
