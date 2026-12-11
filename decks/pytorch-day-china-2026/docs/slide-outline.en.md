@@ -1,6 +1,6 @@
 - RSI with LlamaFactory: Autonomous Qwen3.8 Post-Training on Domain Tasks
   - Title slide
-    - **01. RSI with LlamaFactory: Autonomous Qwen3.8 Post-Training on Domain Tasks** — Yaowei Zheng introduces LlamaFactory for tuning models and PenguinHarness for tuning the agents that use them.
+    - **01. RSI with LlamaFactory: Autonomous Qwen3.8 Post-Training on Domain Tasks** — Yaowei Zheng, LlamaFactory Maintainer, PrismShadow CTO, introduces model and agent tuning.
   - The problem: models and agents need tuning, yet environments are hard to configure and algorithms are hard to reproduce
     - **02. Domain tasks expose gaps in models and agents** — A model can miss an escalation rule, and an agent can choose the wrong tool. Reproducing a fix takes the same examples, environment, algorithm and scoring rules.
   - LlamaFactory: unified, efficient and easy-to-use model fine-tuning
@@ -10,7 +10,7 @@
       - **05. Qwen4 uses the same training interface** — Qwen4 supports full fine-tuning and LoRA through the same interface. A published Qwen4-35B-A3B supervised fine-tuning run demonstrates it on Ascend.
     - Reducing memory use with quantization and LoRA
       - **06. Why full fine-tuning runs out of memory** — Full fine-tuning stores weights, gradients and optimizer states for every trainable parameter, plus activations for backpropagation.
-      - **07. Inside a Transformer with QLoRA** — QLoRA freezes quantized projection weights and trains two low-rank matrices. Fused kernels reduce temporary reads and writes.
+      - **07. Inside a Transformer with QLoRA** — Follow tokens through a Llama-style decoder, then zoom into its query projection. QLoRA keeps the 4-bit base frozen and trains the two low-rank factors.
       - **08. A 30B model on a 16 GB GPU** — LlamaFactory estimates 16 GB for 2-bit QLoRA and 24 GB for 4-bit on a 30B model. Sequence length and microbatch size affect actual usage.
     - Easier fine-tuning through a visual interface and CLI
       - **09. The work before the first training step** — Before training, users must match drivers and dependencies, format examples and select compatible model, adapter and training settings.
@@ -24,9 +24,9 @@
       - **14. An agent can edit its own harness** — An agent edits its model, instructions and tools in files to create a new variant. Skills, CLI commands and MCP servers extend the same execution loop.
       - **15. Connect your agent to enterprise tools** — Agents generate Skills or MCP connectors for Gmail, Slack and Feishu. Seven built-in tools keep requests small, and a stable prompt prefix enables caching.
     - Easier agent tuning through self-improvement
-      - **16. Did that prompt change really help?** — Compare revised prompts or skills against the baseline on the same held-out tasks. A gain on familiar examples may disappear on new ones.
-      - **17. One loop for 20+ RSI algorithms** — Across 20+ RSI algorithms, an optimizer proposes changes, a target agent runs them and an evaluator scores them. GDPevo’s multi-agent pipeline generates both training and evaluation tasks.
-      - **18. What improved, and what did it cost?** — On a fixed DeepSeek stack, few-shot skill evolution raised held-out GDPevo accuracy from 43.58% to 48.79%. Separately, PenguinHarness + DeepSeek solved 10/15 tasks for $0.55 and Codex + GPT-5.5 solved 8/15 for $19.41.
+      - **16. Optimizer and evaluator agents drive self-evolution** — The Optimizer Agent edits the target. Evaluator Agents run cases in parallel and return scores and execution traces. The original PenguinHarness diagram shows the handoffs.
+      - **17. A revision advances only when its score improves** — Snapshot the current agent, score the revision on the same cases and keep it only if the score rises. OPRO, APE and ACE share this evaluation loop.
+      - **18. PenguinHarness solved 10 of 15 tasks for $0.55** — On the public data-analysis benchmark, PenguinHarness + DeepSeek solved 10/15 tasks for $0.55. Claude Code + Opus solved 8/15 for $38.48, and Codex + GPT solved 8/15 for $19.41. Costs are suite totals.
     - A personal OS for building the apps you imagine
       - **19. A chat box cannot serve every workflow** — Slides need a canvas, while training runs need curves and logs. Building each interface with an SDK repeats the work of connecting it to the runtime.
       - **20. An installable workbench for each task** — Workbench plugins load in isolation and update in place through HMR. The project reports support for more than 100 workbenches.

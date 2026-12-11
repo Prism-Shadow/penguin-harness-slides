@@ -1,6 +1,6 @@
 # RSI with LlamaFactory: Autonomous Qwen3.8 Post-Training on Domain Tasks
 
-English. 31 slides with 20 minutes of timed speaker notes. Presenter: **Yaowei Zheng**.
+English. 31 slides with 20 minutes of timed speaker notes. Presenter: **Yaowei Zheng**, LlamaFactory Maintainer, PrismShadow CTO.
 
 [中文逐页大纲](docs/slide-outline.md) · [English slide outline](docs/slide-outline.en.md) · [Event details](https://pytorch.org/event/pytorch-day-china-2026/)
 
@@ -22,6 +22,10 @@ LlamaFactory and PenguinHarness each begin with an engineering problem, show the
 ## Source notes
 
 The architecture figure is from the [LlamaFactory paper, Figure 1](https://aclanthology.org/2024.acl-demos.38.pdf#page=3). The [hardware table](https://github.com/hiyouga/LlamaFactory/blob/6f0ec85c4aca070985c00aaf9f4984f6d84bc759/README.md#hardware-requirement) lists 16 GB for 2-bit and 24 GB for 4-bit QLoRA on a 30B model.
+
+Slide 7 traces a Llama-style decoder and enlarges the query projection to show the trainable adapter. [LLaMA](https://arxiv.org/abs/2302.13971) · [LoRA](https://arxiv.org/abs/2106.09685) · [QLoRA](https://arxiv.org/abs/2305.14314)
+
+Slide 16 uses the original workflow diagram from the [PenguinHarness self-evolution workbench](https://penguin.ooo/#self-evolution). It shows the optimizer dispatching parallel evaluators, who return scores and execution traces. Slide 17 follows a candidate from snapshot to acceptance and relates that rule to the [shared RSI interface](https://penguin.ooo/#rsi). Slide 18 compares measured results from the [15-task data-analysis benchmark](https://github.com/Prism-Shadow/penguin-harness/blob/2306e538311dbc24abc4b1b516a18d13f2f8fcd8/packages/landing/src/lib/benchmark-data.ts).
 
 LlamaFactory's public Qwen4 recipes include native full SFT and LoRA on Ascend. The matched 16-device comparison ran BF16 full SFT for 30 steps, with TP and EP disabled for that model. [Qwen4 model integration](https://github.com/hiyouga/LlamaFactory/pull/11064) · [HyperParallel comparison](https://github.com/hiyouga/LlamaFactory/pull/11083)
 
