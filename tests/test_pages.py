@@ -79,7 +79,7 @@ class PagesTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             pages.build(self.root, self.out, "example/slides")
         pages_html = list(self.out.rglob("*.html"))
-        self.assertEqual(len(pages_html), 6)
+        self.assertEqual(len(pages_html), 9)
         self.assertEqual({p.suffix for p in self.out.rglob("*") if p.is_file()},
                          {".html", ".css", ".js", ".png", ""})
         for page in pages_html:
@@ -97,7 +97,6 @@ class PagesTests(unittest.TestCase):
         en = (self.out / "en/decks/conference-talk/index.html").read_text()
         self.assertIn('<html lang="en" data-language-route="en">', en)
         self.assertIn("Example &amp; test", en)
-        self.assertIn("A &lt;script&gt; tag.", en)
         self.assertIn("https://github.com/example/slides/edit/main/decks/conference-talk/docs/outline.en.md", en)
         self.assertEqual(en.count('id="slide-'), 2)
         for edition in ("conference", "branded"):
@@ -108,14 +107,28 @@ class PagesTests(unittest.TestCase):
         self.assertIn('<strong class="group-heading">Opening</strong><ul id="items-section-1">', en)
         self.assertIn('<li class="slide" id="slide-1">', en)
         self.assertNotIn('class="section-nav"', en)
-        self.assertIn('type="checkbox" id="summaries" aria-controls="outline"', en)
-        self.assertIn('<span class="summary"> — A &lt;script&gt; tag.</span>', en)
+        self.assertNotIn('type="checkbox"', en)
+        self.assertNotIn('class="summary"', en)
+        self.assertIn('https://github.com/example/slides/blob/main/decks/conference-talk/docs/outline.en.md', en)
+        self.assertIn('class="view-link" href="notes/index.html"', en)
+        notes = (self.out / "en/decks/conference-talk/notes/index.html").read_text()
+        self.assertEqual(notes.count('id="slide-'), 2)
+        self.assertIn('<p class="summary">A &lt;script&gt; tag.</p>', notes)
+        self.assertIn('class="view-link" href="../index.html"', notes)
+        self.assertNotIn("aria-expanded", (self.out / "assets/site.js").read_text())
         self.assertNotIn("<details", en)
         self.assertIn('hreflang="zh-CN" href="../../../zh/decks/conference-talk/index.html"', en)
         neutral = (self.out / "decks/conference-talk/index.html").read_text()
         self.assertIn('data-language-route="auto"', neutral)
         zh = (self.out / "zh/decks/conference-talk/index.html").read_text()
         self.assertIn("https://github.com/example/slides/edit/main/decks/conference-talk/docs/outline.md", zh)
+
+    def test_inline_outline_preserves_its_only_copy_of_the_notes(self):
+        deck = pages.read_deck(self.folder)
+        deck.sources = {}
+        html = pages.outline_content(deck, "en", "example/slides", "en", notes=True)
+        self.assertIn('<p class="summary">A &lt;script&gt; tag.</p>', html)
+        self.assertNotIn('class="source-links"', html)
 
     def test_standalone_slides_and_nested_groups_share_one_list(self):
         for path, source, marker in ((self.en, self.english, "Question"), (self.zh, self.chinese, "问题")):

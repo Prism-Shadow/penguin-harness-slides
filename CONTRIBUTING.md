@@ -36,7 +36,7 @@ The release workflow checks out that tag, builds the named deck and publishes th
 
 Each talk has one outline per language, shared by its template editions. Start with the [PyTorch Day metadata](decks/pytorch-day-china-2026/outline.json) and its [中文](decks/pytorch-day-china-2026/docs/slide-outline.md) and [English](decks/pytorch-day-china-2026/docs/slide-outline.en.md) Markdown sources. In `outline.json`, record the event date and conference or occasion in both languages. For a general introduction, use its release date and set `date_type` to `release`.
 
-Write the outline as a single Markdown bullet list. Start with the talk title. Put a standalone slide directly under the title and group related slides under a shared topic. Indent two spaces per level. Each numbered leaf corresponds to one PowerPoint slide. Its title should state the problem, mechanism or measured result in a short line that makes sense on its own. The website shows titles by default and readers can turn on the summaries. Match the nesting and page numbers across languages.
+Write the outline as a single Markdown bullet list. Start with the talk title. Put a standalone slide directly under the title and group related slides under a shared topic. Indent two spaces per level. Each numbered leaf corresponds to one PowerPoint slide. Its title should state the problem, mechanism or measured result in a short line that makes sense on its own. The website keeps every section open. Readers can open the slide notes for a second, fully expanded view that adds one summary to each slide. Both views use the same page anchors. Match the nesting and page numbers across languages.
 
 ```md
 - Example talk
