@@ -1,0 +1,112 @@
+{
+  "run": "4-step offline supervised fine-tuning workflow smoke test",
+  "run_date_local": "2026-12-12",
+  "platform": "macOS arm64, CPU only",
+  "torch_version": "2.13.0",
+  "llamafactory_commit": "b4e4d3fcb2a5a13ce6b9431d395e3939f84b8ec1",
+  "model": "llamafactory/tiny-random-qwen2.5",
+  "model_revision": "af5f49df7661f8217bb472054d2ed5daffc5d050",
+  "dataset_source": "https://github.com/hiyouga/LlamaFactory/blob/b4e4d3fcb2a5a13ce6b9431d395e3939f84b8ec1/data/alpaca_en_demo.json",
+  "data_split": {
+    "train_demo": "first 16 rows, zero-based [0,16)",
+    "eval_demo": "next four rows, zero-based [16,20)"
+  },
+  "command": "llamafactory-cli train recipe.yaml",
+  "recipe": {
+    "model_name_or_path": "llamafactory/tiny-random-qwen2.5",
+    "stage": "sft",
+    "do_train": true,
+    "do_eval": true,
+    "finetuning_type": "lora",
+    "lora_rank": 4,
+    "lora_target": "q_proj,v_proj",
+    "dataset": "train_demo",
+    "eval_dataset": "eval_demo",
+    "dataset_dir": "data",
+    "template": "qwen",
+    "cutoff_len": 96,
+    "per_device_train_batch_size": 2,
+    "per_device_eval_batch_size": 2,
+    "max_steps": 4,
+    "learning_rate": 0.0001,
+    "logging_steps": 1,
+    "save_strategy": "no",
+    "eval_strategy": "no",
+    "output_dir": "output",
+    "report_to": "none",
+    "use_cpu": true,
+    "dataloader_pin_memory": false,
+    "seed": 42,
+    "overwrite_output_dir": true
+  },
+  "optimizer_steps": 4,
+  "trainable_parameters": 512,
+  "total_parameters": 4874928,
+  "metrics": {
+    "epoch": 0.5,
+    "eval_loss": 11.960777282714844,
+    "eval_runtime": 0.1517,
+    "eval_samples_per_second": 26.36,
+    "eval_steps_per_second": 13.18,
+    "total_flos": 10783448064.0,
+    "train_loss": 11.957354068756104,
+    "train_runtime": 1.1154,
+    "train_samples_per_second": 7.172,
+    "train_steps_per_second": 3.586
+  },
+  "training_log": [
+    {
+      "current_steps": 1,
+      "total_steps": 4,
+      "loss": 11.970111846923828,
+      "lr": 0.0001,
+      "epoch": 0.125,
+      "percentage": 25.0,
+      "elapsed_time": "0:00:00",
+      "remaining_time": "0:00:00"
+    },
+    {
+      "current_steps": 2,
+      "total_steps": 4,
+      "loss": 11.955766677856445,
+      "lr": 7.500000000000001e-05,
+      "epoch": 0.25,
+      "percentage": 50.0,
+      "elapsed_time": "0:00:00",
+      "remaining_time": "0:00:00"
+    },
+    {
+      "current_steps": 3,
+      "total_steps": 4,
+      "loss": 11.911836624145508,
+      "lr": 5e-05,
+      "epoch": 0.375,
+      "percentage": 75.0,
+      "elapsed_time": "0:00:00",
+      "remaining_time": "0:00:00"
+    },
+    {
+      "current_steps": 4,
+      "total_steps": 4,
+      "loss": 11.991701126098633,
+      "lr": 2.5e-05,
+      "epoch": 0.5,
+      "percentage": 100.0,
+      "elapsed_time": "0:00:01",
+      "remaining_time": "0:00:00"
+    },
+    {
+      "current_steps": 4,
+      "total_steps": 4,
+      "epoch": 0.5,
+      "percentage": 100.0,
+      "elapsed_time": "0:00:01",
+      "remaining_time": "0:00:00"
+    }
+  ],
+  "adapter": {
+    "file": "adapter_model.safetensors",
+    "bytes": 3064,
+    "sha256": "ef30448520412a192027e4f60d0d02f2b51327eb4c9e4987b6c61b86407ac4ad"
+  }
+}

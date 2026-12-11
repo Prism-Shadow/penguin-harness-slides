@@ -17,15 +17,17 @@ LlamaFactory and PenguinHarness each begin with an engineering problem, show the
 | 13–21 | 7:10–12:40 | PenguinHarness: a shared runtime, agent self-improvement and a personal OS |
 | 22 | 12:40–13:40 | Open-source reach, contributors and public platform examples |
 | 23–29 | 13:40–19:35 | Routing objective, environment, dataset, autonomous trials, measured outcomes and resource use |
-| 30 | 19:35–20:00 | Project repositories and the PenguinHarness WeChat group |
+| 30 | 19:35–20:00 | PenguinHarness and Awesome RSI homepages, LlamaFactory and the community QR code |
 
 ## Source notes
 
-The architecture figure is from the [LlamaFactory paper, Figure 1](https://aclanthology.org/2024.acl-demos.38.pdf#page=3). The [hardware table](https://github.com/hiyouga/LlamaFactory/blob/6f0ec85c4aca070985c00aaf9f4984f6d84bc759/README.md#hardware-requirement) lists 16 GB for 2-bit and 24 GB for 4-bit QLoRA on a 30B model.
+Slide 4 redraws the data, model and training interfaces as an editable diagram based on the [LlamaFactory paper](https://aclanthology.org/2024.acl-demos.38/). The [hardware table](https://github.com/hiyouga/LlamaFactory/blob/6f0ec85c4aca070985c00aaf9f4984f6d84bc759/README.md#hardware-requirement) provides the full-tuning estimates across model sizes and the 16 GB estimate for 2-bit QLoRA on a 30B model.
 
 Slide 7 traces a Llama-style decoder and enlarges the query projection to show the trainable adapter. [LLaMA](https://arxiv.org/abs/2302.13971) · [LoRA](https://arxiv.org/abs/2106.09685) · [QLoRA](https://arxiv.org/abs/2305.14314)
 
-Slide 16 uses the original workflow diagram from the [PenguinHarness self-evolution workbench](https://penguin.ooo/#self-evolution). It shows the optimizer dispatching parallel evaluators, who return scores and execution traces. Slide 17 follows a candidate from snapshot to acceptance and relates that rule to the [shared RSI interface](https://penguin.ooo/#rsi). Slide 18 compares measured results from the [15-task data-analysis benchmark](https://github.com/Prism-Shadow/penguin-harness/blob/2306e538311dbc24abc4b1b516a18d13f2f8fcd8/packages/landing/src/lib/benchmark-data.ts).
+Slide 16 illustrates a manual prompt change that fixes one case and introduces a regression in another. Slide 17 follows the optimizer and parallel evaluators through the [official self-evolution workbench](https://penguin.ooo/#self-evolution) and names the methods available to install. Slide 18 compares complete stacks on the [15-task benchmark](https://github.com/Prism-Shadow/penguin-harness/blob/2306e538311dbc24abc4b1b516a18d13f2f8fcd8/packages/landing/src/lib/benchmark-data.ts).
+
+Slide 5 graphs the reported mean training loss over steps 1–5 and 26–30. Slide 11 pairs an example coding-agent instruction with a [recorded CLI smoke run](data/cli-smoke-run.json).
 
 LlamaFactory's public Qwen4 recipes include native full SFT and LoRA on Ascend. The matched 16-device comparison ran BF16 full SFT for 30 steps, with TP and EP disabled for that model. [Qwen4 model integration](https://github.com/hiyouga/LlamaFactory/pull/11064) · [HyperParallel comparison](https://github.com/hiyouga/LlamaFactory/pull/11083)
 

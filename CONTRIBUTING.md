@@ -1,5 +1,7 @@
 # Adding or releasing a deck
 
+For technical talks, the [technical-talk-story skill](.agents/skills/technical-talk-story/SKILL.md) shows how to connect a concrete problem, the software architecture and an observed result.
+
 1. Upload the original reusable PowerPoint to `templates/<template-id>/`. Keep the template separate from the completed presentation.
 2. Create `decks/<deck-id>/` for the talk or customer audience. A deck ID uses lowercase letters, digits and hyphens. Create the finished slide edition in PowerPoint from its master and save the editable file in that directory. For several templates, author one edition per template. Keep all typography, diagrams, citations and presenter notes in the editable file.
 3. Add a deck.json as below, a README for the audience and source materials, and RELEASE.md with notes for the release. Each edition names the template it uses. The publisher packages all declared editions, their templates and checksums, and renders a PDF for each finished PPTX.
