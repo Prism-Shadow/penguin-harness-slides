@@ -2,7 +2,7 @@
 
 2026 年 12 月 12 日，昇腾开源软件大会。演讲人 Yaowei Zheng，LlamaFactory Maintainer, PrismShadow CTO。
 
-本次中文演讲采用 PenguinHarness 模板。第 3–6 页介绍 LlamaFactory 和昇腾的联合训练栈，第 7–26 页沿用 PyTorch Day 的框架架构、使用案例与开源成果，第 27–33 页完整介绍 Qwen3.5-0.8B 路由实验，第 34 页提供社区入口，第 35 页附昇腾联合训练全景原页。
+本次中文演讲采用 PenguinHarness 模板。第 3–7 页介绍 LlamaFactory 和昇腾的联合训练栈，第 8–27 页沿用 PyTorch Day 的框架架构、使用案例与开源成果，第 28–34 页完整介绍 Qwen3.5-0.8B 路由实验，第 35 页提供社区入口。
 
 [中文逐页大纲](docs/slide-outline.md) · [English outline](docs/slide-outline.en.md)
 
