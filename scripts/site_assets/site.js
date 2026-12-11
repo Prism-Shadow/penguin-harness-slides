@@ -31,7 +31,7 @@
   document.documentElement.dataset.theme = theme;
 
   document.addEventListener("DOMContentLoaded", () => {
-    const links = document.querySelectorAll(".language");
+    const links = document.querySelectorAll(".language, .view-link");
     function preserveLocation() {
       for (const link of links) {
         const target = new URL(link.href);
@@ -40,7 +40,7 @@
         link.href = target.href;
       }
     }
-    for (const link of links) {
+    for (const link of document.querySelectorAll(".language")) {
       link.addEventListener("click", () => {
         try {
           localStorage.setItem(preferenceKey, link.hreflang === "zh-CN" ? "zh" : "en");
@@ -69,37 +69,16 @@
 
     const jump = document.querySelector(".jump");
     if (jump) {
-      for (const group of document.querySelectorAll(".group")) {
-        const heading = group.querySelector(":scope > .group-heading");
-        const list = group.querySelector(":scope > ul");
-        const button = document.createElement("button");
-        button.className = "group-toggle";
-        button.type = "button";
-        button.textContent = heading.textContent;
-        button.setAttribute("aria-expanded", "true");
-        button.setAttribute("aria-controls", list.id);
-        button.addEventListener("click", () => {
-          list.hidden = !list.hidden;
-          button.setAttribute("aria-expanded", String(!list.hidden));
-        });
-        heading.replaceChildren(button);
-      }
       const jumpForm = jump.closest("form");
       jumpForm.hidden = false;
       function revealTarget(focus = false) {
         const mark = document.getElementById(location.hash.slice(1));
-        const target = mark?.closest(".slide, .group");
-        const isSlide = target?.classList.contains("slide");
-        jump.value = isSlide ? target.id.slice(6) : "";
-        if (!target || (!isSlide && !target.classList.contains("group"))) return;
-        let wasHidden = false;
-        for (let list = target.parentElement.closest("ul[hidden]"); list; list = list.parentElement.closest("ul[hidden]")) {
-          list.hidden = false;
-          list.parentElement.querySelector(":scope > .group-heading button").setAttribute("aria-expanded", "true");
-          wasHidden = true;
+        const slide = mark?.closest(".slide");
+        jump.value = slide ? slide.id.slice(6) : "";
+        if (focus && slide) {
+          slide.scrollIntoView();
+          slide.querySelector(".slide-link").focus({preventScroll: true});
         }
-        if (wasHidden || focus) target.scrollIntoView();
-        if (focus) target.querySelector("a, button").focus({preventScroll: true});
       }
       jump.addEventListener("focus", () => jump.select());
       jumpForm.addEventListener("submit", event => {

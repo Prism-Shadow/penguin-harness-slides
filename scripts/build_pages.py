@@ -23,15 +23,15 @@ ASSETS = Path(__file__).resolve().parent / "site_assets"
 LANGUAGES = {"zh": "zh-CN", "en": "en"}
 COPY = {
     "en": {
-        "library": "Presentation outlines", "release": "released", "count": "{n} slides",
+        "library": "Talk archive", "talks": "{n} talks", "release": "released", "count": "{n} slides",
         "unknown": "Date unconfirmed", "switch": "Language", "jump": "Go to slide", "download": "PPTX",
-        "edit": "Edit outline", "skip": "Skip to content", "theme": "Appearance", "summaries": "Show summaries",
+        "edit": "Edit outline", "skip": "Skip to content", "theme": "Appearance", "notes": "Slide notes", "titles": "Compact outline", "section": "Slides",
         "brand_edition": "Brand edition", "date": "Date", "event": "Event", "title": "Talk",
     },
     "zh": {
-        "library": "演讲大纲", "release": "发布", "count": "{n} 页",
+        "library": "演讲目录", "talks": "{n} 份演讲", "release": "发布", "count": "{n} 页",
         "unknown": "日期待定", "switch": "语言", "jump": "跳至页码", "download": "PPTX",
-        "edit": "编辑大纲", "skip": "跳到正文", "theme": "切换外观", "summaries": "显示摘要",
+        "edit": "编辑大纲", "skip": "跳到正文", "theme": "切换外观", "notes": "逐页摘要", "titles": "精简大纲", "section": "演讲",
         "brand_edition": "品牌版", "date": "日期", "event": "会议 / 场合", "title": "演讲题目",
     },
 }
@@ -184,10 +184,12 @@ def read_deck(folder):
                 bilingual(content.get("event"), f"{path}.event"), when, content["date_type"], groups, count, sources, editions)
 
 
-def page_path(lang, deck=None):
+def page_path(lang, deck=None, notes=False):
     path = Path(lang) if lang else Path()
     if deck:
         path = path / "decks" / deck.key
+        if notes:
+            path = path / "notes"
     return path / "index.html"
 
 
@@ -213,32 +215,38 @@ def index_content(decks, lang, route):
     rows = []
     for deck in decks:
         href = relative(page, page_path(lang, deck))
-        rows.append(f'''<tr><td class="date">{date_html(deck, lang)} {date_note(deck, lang)}</td>
+        cover = Path("covers") / f"{deck.key}.png"
+        image = ""
+        if (ASSETS / cover).is_file():
+            src = relative(page, Path("assets") / cover)
+            image = f'<img class="cover" src="{src}" alt="" width="112" height="63">'
+        rows.append(f'''<tr><td class="entry-title"><a href="{href}">{image}<span>{escape(deck.title[lang])}</span></a></td>
 <td class="event">{escape(deck.event[lang])}</td>
-<td class="entry-title"><a href="{href}">{escape(deck.title[lang])}</a></td></tr>''')
+<td class="date">{date_html(deck, lang)} {date_note(deck, lang)}</td></tr>''')
     return f'''
-<main id="main" class="shell index" tabindex="-1"><h1>{copy['library']}</h1>
-<table class="catalog"><thead><tr><th scope="col">{copy['date']}</th><th scope="col">{copy['event']}</th>
-<th scope="col">{copy['title']}</th></tr></thead><tbody>{"".join(rows)}</tbody></table></main>'''
+<main id="main" class="shell index" tabindex="-1">
+<div class="index-heading"><h1>{copy['library']}</h1><span>{copy['talks'].format(n=len(decks))}</span></div>
+<table class="catalog"><thead><tr><th scope="col">{copy['title']}</th><th scope="col">{copy['event']}</th>
+<th scope="col" class="date">{copy['date']}</th></tr></thead><tbody>{"".join(rows)}</tbody></table></main>'''
 
 
-def render_node(node, lang, anchor):
+def render_node(node, lang, anchor, inline_notes):
     title = escape(node["title"][lang])
     if "slide" in node:
         n = node["slide"]
         label = f"Slide {n}" if lang == "en" else f"第 {n} 页"
-        summary = escape(node["summary"][lang])
+        note = f'<p class="summary">{escape(node["summary"][lang])}</p>' if inline_notes else ""
         return (f'<li class="slide" id="slide-{n}"><a class="slide-link" href="#slide-{n}" aria-label="{label}: {title}">'
-                f'<span class="page-no" id="{anchor}">{n:02d}</span> <span class="slide-title">{title}</span></a>'
-                f'<span class="summary"> — {summary}</span></li>')
-    children = "".join(render_node(row, lang, f"{anchor}-{i}") for i, row in enumerate(node["children"], 1))
+                f'<span class="page-no" id="{anchor}">{n:02d}</span><span class="slide-title">{title}</span></a>{note}</li>')
+    children = "".join(render_node(row, lang, f"{anchor}-{i}", inline_notes) for i, row in enumerate(node["children"], 1))
     return (f'<li class="group" id="{anchor}"><strong class="group-heading">{title}</strong>'
             f'<ul id="items-{anchor}">{children}</ul></li>')
 
 
-def outline_content(deck, lang, repository, route):
+def outline_content(deck, lang, repository, route, notes=False):
     copy = COPY[lang]
-    nodes = "".join(render_node(node, lang, f"section-{i}") for i, node in enumerate(deck.groups, 1))
+    page = page_path(route, deck, notes)
+    nodes = "".join(render_node(node, lang, f"section-{i}", notes) for i, node in enumerate(deck.groups, 1))
     downloads = []
     for i, path in enumerate(deck.editions):
         url = f"https://raw.githubusercontent.com/{repository}/main/decks/{deck.key}/{quote(path)}"
@@ -248,41 +256,45 @@ def outline_content(deck, lang, repository, route):
             label = copy["brand_edition"] + " PPTX"
         else:
             label = escape(Path(path).stem.replace("-", " ")) + " PPTX"
-        downloads.append(f'<a href="{url}" title="{escape(Path(path).name)}">{label}</a>')
+        downloads.append(f'<a class="download" href="{url}" title="{escape(Path(path).name)}">{label}</a>')
+    source_links = ""
     if lang in deck.sources:
-        url = f"https://github.com/{repository}/edit/main/decks/{deck.key}/{quote(deck.sources[lang])}"
-        downloads.append(f'<a href="{escape(url)}">{copy["edit"]}</a>')
+        path = f"main/decks/{deck.key}/{quote(deck.sources[lang])}"
+        source_links = (f'<footer class="source-links"><a href="https://github.com/{repository}/blob/{path}">Markdown</a>'
+                        f'<a href="https://github.com/{repository}/edit/{path}">{copy["edit"]}</a></footer>')
     return f'''
 <main id="main" class="shell reading" tabindex="-1">
+<div class="talk-heading"><a class="back" href="{relative(page, page_path(lang))}">{copy['library']}</a>
 <h1>{escape(deck.title[lang])}</h1>
 <div class="metadata"><span>{escape(deck.event[lang])}</span><span>{date_html(deck, lang)} {date_note(deck, lang)}</span>
-<span>{copy['count'].format(n=deck.count)}</span></div>
-<div class="tools"><div class="links">{"".join(downloads)}</div>
-<label class="summaries"><input type="checkbox" id="summaries" aria-controls="outline">{copy['summaries']}</label>
+<span>{copy['count'].format(n=deck.count)}</span></div></div>
+<div class="tools"><div class="links">{"".join(downloads)}
+<a class="view-link" href="{relative(page, page_path(lang, deck, not notes))}">{copy["titles"] if notes else copy["notes"]}</a></div>
 <form class="jump-form" hidden><label for="jump-page">{copy["jump"]}</label>
 <input id="jump-page" class="jump" type="number" inputmode="numeric" min="1" max="{deck.count}" placeholder="1–{deck.count}" required>
-<button type="submit" aria-label="{copy["jump"]}">↵</button></form></div>
-<ul id="outline" class="outline">{nodes}</ul></main>'''
+<button type="submit" aria-label="{copy["jump"]}">→</button></form></div>
+<ul id="outline" class="outline">{nodes}</ul>{source_links}</main>'''
 
 
-
-def html_page(route, deck, content):
+def html_page(route, deck, content, notes=False):
     lang = route or "zh"
     copy = COPY[lang]
-    page = page_path(route, deck)
+    page = page_path(route, deck, notes)
     assets = Path("assets")
     logo = "penguinharness.png"
     links = []
     alternates = []
     for code, locale in LANGUAGES.items():
-        url = relative(page, page_path(code, deck))
+        url = relative(page, page_path(code, deck, notes))
         alternates.append(f'<link rel="alternate" hreflang="{locale}" href="{url}">')
         selected = ' aria-current="page"' if code == lang else ""
         links.append(f'<a class="language" lang="{locale}" hreflang="{locale}" href="{url}"{selected}>'
                      f'{"中文" if code == "zh" else "English"}</a>')
-    default = relative(page, page_path(None, deck))
+    default = relative(page, page_path(None, deck, notes))
     alternates.append(f'<link rel="alternate" hreflang="x-default" href="{default}">')
     label = f"{deck.title[lang] if deck else copy['library']} · PenguinHarness"
+    if notes:
+        label = f'{copy["notes"]} · {label}'
     return f'''<!doctype html>
 <html lang="{LANGUAGES[lang]}" data-language-route="{route or 'auto'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(label)}</title>{''.join(alternates)}
@@ -290,7 +302,7 @@ def html_page(route, deck, content):
 <script src="{relative(page, assets / 'site.js')}"></script></head>
 <body><a class="skip" href="#main">{copy['skip']}</a>
 <header class="topbar"><div class="shell bar-inner">
-<a href="{relative(page, page_path(lang))}" class="brand" aria-label="PenguinHarness · {copy['library']}"><img src="{relative(page, assets / logo)}" alt="PenguinHarness"><span>{copy["library"]}</span></a>
+<a href="{relative(page, page_path(lang))}" class="brand" aria-label="PenguinHarness · {copy['library']}"><img src="{relative(page, assets / logo)}" alt="PenguinHarness"><span>{copy["section"]}</span></a>
 <nav class="languages" aria-label="{copy['switch']}">{''.join(links)}</nav>
 <button type="button" class="theme" aria-label="{copy['theme']}" title="{copy['theme']}" hidden><span aria-hidden="true">◐</span></button></div></header>
 {content}
@@ -321,19 +333,21 @@ def build(root, out, repository="Prism-Shadow/penguin-harness-slides"):
     for name in ("site.css", "site.js", "penguinharness.png"):
         shutil.copyfile(ASSETS / name, assets / name)
     for deck in decks:
-        image = ASSETS / "covers" / f"{deck.key}.png"
-        if image.is_file():
-            (assets / "covers").mkdir(exist_ok=True)
-            shutil.copyfile(image, assets / "covers" / image.name)
+        cover = Path("covers") / f"{deck.key}.png"
+        if (ASSETS / cover).is_file():
+            (assets / cover).parent.mkdir(exist_ok=True)
+            shutil.copyfile(ASSETS / cover, assets / cover)
     for route in (None, *LANGUAGES):
         lang = route or "zh"
         index = out / page_path(route)
         index.parent.mkdir(parents=True, exist_ok=True)
         index.write_text(html_page(route, None, index_content(decks, lang, route)), encoding="utf-8")
         for deck in decks:
-            detail = out / page_path(route, deck)
-            detail.parent.mkdir(parents=True, exist_ok=True)
-            detail.write_text(html_page(route, deck, outline_content(deck, lang, repository, route)), encoding="utf-8")
+            for notes in (False, True):
+                detail = out / page_path(route, deck, notes)
+                detail.parent.mkdir(parents=True, exist_ok=True)
+                content = outline_content(deck, lang, repository, route, notes)
+                detail.write_text(html_page(route, deck, content, notes), encoding="utf-8")
     (out / ".nojekyll").touch()
     print(f"{len(decks)} presentations, {sum(d.count for d in decks)} slides, two languages -> {out}")
 

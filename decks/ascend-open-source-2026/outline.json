@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-12",
+  "date_type": "event",
+  "event": {
+    "zh": "昇腾开源软件大会",
+    "en": "Ascend Open Source Software Conference"
+  },
+  "title": {
+    "zh": "LlamaFactory × 昇腾：RSI 智能体驱动超节点训练共创",
+    "en": "LlamaFactory × Ascend: Co-developing supernode training with RSI agents"
+  },
+  "sources": {
+    "zh": "docs/slide-outline.md",
+    "en": "docs/slide-outline.en.md"
+  }
+}
