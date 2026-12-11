@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-12",
+  "date_type": "event",
+  "event": {
+    "en": "PyTorch Day China 2026",
+    "zh": "PyTorch Day China 2026"
+  },
+  "title": {
+    "en": "RSI with LlamaFactory: Autonomous Qwen3.8 Post-Training on Domain Tasks",
+    "zh": "用 LlamaFactory 实现递归自改进：在领域任务上对 Qwen3.8 进行自主后训练"
+  },
+  "sources": {
+    "zh": "docs/slide-outline.md",
+    "en": "docs/slide-outline.en.md"
+  }
+}
