@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import posixpath
 from pathlib import Path
 import re
 import shutil
@@ -12,6 +13,8 @@ import tempfile
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
+from markdown_outline import read_markdown
+
 ROOT = Path(__file__).resolve().parents[1]
 DECKS = ROOT / "decks"
 TEMPLATES = ROOT / "templates"
@@ -19,6 +22,8 @@ ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 VERSION = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
 TAG = re.compile(rf"deck/({ID.pattern})/v({VERSION})")
 PPT = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
+DRAWING = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+REL = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
 
 
 def contained_file(parent, relative):
@@ -38,6 +43,69 @@ def inspect_pptx(file):
             raise ValueError(f"Empty presentation: {file.name}")
         size = data.find(f"{PPT}sldSz")
         return (int(size.get("cx")), int(size.get("cy")))
+
+
+def presentation_titles(source):
+    with ZipFile(source) as package:
+        manifest = ET.fromstring(package.read("ppt/presentation.xml"))
+        rels = ET.fromstring(package.read("ppt/_rels/presentation.xml.rels"))
+        targets = {rel.get("Id"): rel.get("Target") for rel in rels
+                   if rel.get("Type", "").endswith("/slide") and rel.get("TargetMode") != "External"}
+        for page, slide_id in enumerate(manifest.findall(f"{PPT}sldIdLst/{PPT}sldId"), 1):
+            target = targets.get(slide_id.get(f"{REL}id"))
+            if not target:
+                raise ValueError(f"{source.name}, slide {page}: missing slide relationship")
+            part = posixpath.normpath(posixpath.join("/ppt", target)).lstrip("/")
+            slide = ET.fromstring(package.read(part))
+            titles = []
+            for shape in slide.iter(f"{PPT}sp"):
+                props = shape.find(f"{PPT}nvSpPr/{PPT}cNvPr")
+                ph = shape.find(f"{PPT}nvSpPr/{PPT}nvPr/{PPT}ph")
+                named = props is not None and props.get("name") == "Title"
+                placeholder = ph is not None and ph.get("type") in {"title", "ctrTitle"}
+                if named or placeholder:
+                    # Line/paragraph breaks are layout choices. Preserve all authored spaces.
+                    titles.append("".join(node.text or "" for node in shape.findall(
+                        f"{PPT}txBody/{DRAWING}p/*/{DRAWING}t")))
+            if len(titles) != 1:
+                raise ValueError(f"{source.name}, slide {page}: expected one native title, found {len(titles)}")
+            yield titles[0]
+
+
+def outline_leaves(nodes):
+    for node in nodes:
+        if "slide" in node:
+            yield node["slide"], node["title"]
+        else:
+            yield from outline_leaves(node["children"])
+
+
+def check_title_source(folder, edition):
+    language = edition.get("match_outline_titles")
+    if language is None:
+        return
+    sources = json.loads((folder / "outline.json").read_text(encoding="utf-8"))["sources"]
+    if language not in sources:
+        raise ValueError(f"{folder.name}: missing outline for title language {language!r}")
+    outline = contained_file(folder, sources[language])
+    source = contained_file(folder, edition["file"])
+    root = read_markdown(outline)
+    title = root["title"]
+    leaves = iter(outline_leaves(root["children"]))
+    for page, actual in enumerate(presentation_titles(source), 1):
+        leaf = next(leaves, None)
+        if leaf is None:
+            raise ValueError(f"{outline}: missing title for slide {page}")
+        number, expected = leaf
+        if number != page:
+            raise ValueError(f"{outline}: expected slide {page}, found slide {number}")
+        if actual != expected:
+            raise ValueError(f"{source.name}, slide {page}: PPTX {actual!r} != {outline.name} {expected!r}")
+        if page == 1 and actual != title:
+            raise ValueError(f"{source.name}, slide 1: PPTX {actual!r} != outline heading {title!r}")
+    extra = next(leaves, None)
+    if extra is not None:
+        raise ValueError(f"{outline}: slide {extra[0]} has no corresponding PowerPoint slide")
 
 
 def manifest(key):
@@ -64,6 +132,7 @@ def validate(key):
             raise ValueError(f"Template dimensions do not match {source.name}")
         if source.name in outputs:
             raise ValueError(f"Duplicate edition: {source.name}")
+        check_title_source(DECKS / key, edition)
         outputs.add(source.name)
     return spec
 

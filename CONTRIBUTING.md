@@ -36,7 +36,7 @@ The release workflow checks out that tag, builds the named deck and publishes th
 
 Each talk has one outline per language, shared by its template editions. Start with the [PyTorch Day metadata](decks/pytorch-day-china-2026/outline.json) and its [中文](decks/pytorch-day-china-2026/docs/slide-outline.md) and [English](decks/pytorch-day-china-2026/docs/slide-outline.en.md) Markdown sources. In `outline.json`, record the event date and conference or occasion in both languages. For a general introduction, use its release date and set `date_type` to `release`.
 
-Write the outline as a single Markdown bullet list. Start with the talk title. Put a standalone slide directly under the title and group related slides under a shared topic. Indent two spaces per level. Each numbered leaf corresponds to one PowerPoint slide. Its title should state the problem, mechanism or measured result in a short line that makes sense on its own. The website keeps every section open. Readers can open the slide notes for a second, fully expanded view that adds one summary to each slide. Both views use the same page anchors. Match the nesting and page numbers across languages.
+Write the outline as a single Markdown bullet list. Start with the talk title. Put a standalone slide directly under the title and group related slides under a shared topic. Indent two spaces per level. Each numbered leaf corresponds to one PowerPoint slide. Its title should state the problem, mechanism or measured result in a short line that makes sense on its own. The website keeps every section open. Readers can open the slide notes for a second, fully expanded view that adds one summary to each slide. Both views use the same page anchors. Readers can copy a title or the full nested outline. The pencil beside a title opens its source file for editing; Markdown-based outlines link to the corresponding line in the selected language. Match the nesting and page numbers across languages.
 
 ```md
 - Example talk
@@ -45,6 +45,8 @@ Write the outline as a single Markdown bullet list. Start with the talk title. P
       - **01. How much GPU memory does fine-tuning need?** — Compare the memory required for the two quantization settings.
     - **02. What changes in training?** — Identify the trainable matrices.
 ```
+
+For editions with `match_outline_titles` in `deck.json`, edit the corresponding native PowerPoint title and the outline title together. The Ascend edition uses its Chinese outline. The validator reports the first mismatched slide number and both titles.
 
 The catalog lists the date, event and talk title. Download links follow the validated PPTX paths in `deck.json`, with the first edition shown as the primary download.
 
