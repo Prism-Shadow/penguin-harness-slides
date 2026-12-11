@@ -44,6 +44,8 @@ Write the outline as a single Markdown bullet list. Start with the talk title, i
     - **02. What changes in training?** — Identify the trainable matrices.
 ```
 
+To show the actual cover in the catalog, export the first slide of the main edition as a 16:9 PNG and save it as `scripts/site_assets/covers/<deck-id>.png`. Replace it when the cover changes. Download links follow the validated PPTX paths in `deck.json`, with the first edition shown as the primary download.
+
 The root catalog and unprefixed deck URLs select a language using the reader’s saved choice or browser language. Share URLs beginning with `/zh/` or `/en/` for a specific language. Append `#slide-2` to link to page two.
 
 Preview the catalog with `python3 scripts/build_pages.py --out dist/outlines-preview` using a new or empty output folder. Open its `index.html` locally. When you commit an outline to `main`, GitHub Actions checks the outline against the PowerPoint page count and republishes the site. You can also open a talk on the site and use its edit link to change the corresponding Markdown file on GitHub.

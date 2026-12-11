@@ -87,7 +87,7 @@ class PagesTests(unittest.TestCase):
             for link in parsed.urls:
                 parts = urlsplit(link)
                 if parts.netloc:
-                    self.assertEqual(parts.netloc, "github.com")
+                    self.assertIn(parts.netloc, ("github.com", "raw.githubusercontent.com"))
                     continue
                 self.assertFalse(parts.path.startswith("/"))
                 target = (page.parent / unquote(parts.path)).resolve() if parts.path else page
@@ -100,8 +100,12 @@ class PagesTests(unittest.TestCase):
         self.assertIn("A &lt;script&gt; tag.", en)
         self.assertIn("https://github.com/example/slides/edit/main/decks/conference-talk/docs/outline.en.md", en)
         self.assertEqual(en.count('id="slide-'), 2)
+        for edition in ("conference", "branded"):
+            self.assertIn(f"https://raw.githubusercontent.com/example/slides/main/decks/conference-talk/{edition}.pptx", en)
+        self.assertIn('type="number" inputmode="numeric" min="1" max="2"', en)
+        self.assertIn('class="slide-title">Question</span>', en)
         self.assertIn('href="../../../decks/conference-talk/index.html"', en)
-        self.assertIn('<li class="group" id="section-1"><strong>Opening</strong><ul>', en)
+        self.assertIn('<strong class="group-heading">Opening</strong><ul id="items-section-1">', en)
         self.assertIn('<li class="slide" id="slide-1">', en)
         self.assertNotIn("<details", en)
         self.assertIn('hreflang="zh-CN" href="../../../zh/decks/conference-talk/index.html"', en)
