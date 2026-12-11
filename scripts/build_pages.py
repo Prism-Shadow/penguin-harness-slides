@@ -81,39 +81,33 @@ def read_source_count(folder):
 
 def read_markdown(path):
     """Read the two editable constructs and report invalid records at their source."""
-    title = None
-    groups = []
-    stack = []
+    roots = []
+    ancestors = []
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        line = line.strip()
-        if not line:
+        if not line.strip():
             continue
         location = f"{path}:{number}"
-        heading = re.fullmatch(r"(#{1,4})\s+(.+)", line)
-        if heading:
-            level = len(heading[1])
-            text = heading[2].strip()
-            if level == 1:
-                if title is not None:
-                    raise ValueError(f"{location}: use one H1 presentation title")
-                title = text
-                continue
-            if title is None or level > len(stack) + 2:
-                raise ValueError(f"{location}: add the missing parent heading before this heading")
-            group = {"title": text, "children": []}
-            stack = stack[:level - 2]
-            (stack[-1]["children"] if stack else groups).append(group)
-            stack.append(group)
-            continue
-        leaf = re.fullmatch(r"-\s+\*\*(\d+)\.\s+(.+?)\*\*\s+—\s+(.+)", line)
-        if leaf and stack:
-            stack[-1]["children"].append({"slide": int(leaf[1]), "title": leaf[2], "summary": leaf[3]})
-        elif title is None or stack or line.startswith(("#", "-", "*")):
-            raise ValueError(f"{location}: use an H2–H4 group or '- **01. Page title** — Summary'")
-        # An introductory speaker, date, or duration line may follow the H1.
-    if title is None or not groups:
-        raise ValueError(f"{path}: expected an H1 presentation title followed by H2 groups")
-    return title, groups
+        item = re.fullmatch(r"( *)- (\S.*)", line.rstrip())
+        if not item or len(item[1]) % 2:
+            raise ValueError(f"{location}: use a '- ' list item, indented two spaces per level")
+        depth = len(item[1]) // 2
+        if depth > len(ancestors):
+            raise ValueError(f"{location}: a list item must be exactly one level below its parent")
+        ancestors = ancestors[:depth]
+        text = item[2]
+        if text.startswith("**"):
+            leaf = re.fullmatch(r"\*\*(\d+)\. (.+?)\*\* — (.+)", text)
+            if not leaf or depth < 2:
+                raise ValueError(f"{location}: place '**01. Page title** — Summary' under a section")
+            node = {"slide": int(leaf[1]), "title": leaf[2], "summary": leaf[3]}
+        else:
+            node = {"title": text, "children": []}
+        (ancestors[-1]["children"] if ancestors else roots).append(node)
+        if "children" in node:
+            ancestors.append(node)
+    if len(roots) != 1 or not roots[0].get("children"):
+        raise ValueError(f"{path}: expected one presentation title with nested sections and slides")
+    return roots[0]["title"], roots[0]["children"]
 
 
 def pair_nodes(zh, en, location):
@@ -160,7 +154,6 @@ def read_deck(folder):
         rows = node.get("children")
         if not isinstance(rows, list) or not rows:
             raise ValueError(f"{location}.children: a group needs at least one slide or subgroup")
-        first = len(pages) + 1
         children = []
         for i, row in enumerate(rows):
             field = f"{location}.children[{i}]"
@@ -174,7 +167,7 @@ def read_deck(folder):
                 pages.append(expected)
             else:
                 children.append(group(row, field))
-        return {"title": name, "children": children, "first": first, "last": len(pages)}
+        return {"title": name, "children": children}
 
     if not isinstance(content.get("groups"), list) or not content["groups"]:
         raise ValueError(f"{path}.groups: expected at least one top-level group")
@@ -196,7 +189,7 @@ def read_deck(folder):
 
 
 def page_path(lang, deck=None):
-    path = Path("en") if lang == "en" else Path()
+    path = Path(lang) if lang else Path()
     if deck:
         path = path / "decks" / deck.key
     return path / "index.html"
@@ -218,82 +211,61 @@ def date_note(deck, lang):
     return ""
 
 
-def number_range(group):
-    first, last = group["first"], group["last"]
-    return f"{first:02d}–{last:02d}" if first != last else f"{first:02d}"
-
-
-def index_content(decks, lang):
+def index_content(decks, lang, route):
     copy = COPY[lang]
     rows = []
     for deck in decks:
-        href = relative(page_path(lang), page_path(lang, deck))
+        href = relative(page_path(route), page_path(lang, deck))
         rows.append(f'''
 <tr>
 <td class="date">{date_html(deck, lang)}{date_note(deck, lang)}</td>
 <td class="event">{escape(deck.event[lang])}</td>
-<td class="talk"><a href="{href}">{escape(deck.title[lang])}<span class="next" aria-hidden="true">↗</span></a>
-<span class="slide-count">{copy['count'].format(n=deck.count)}</span></td>
+<td class="talk"><a href="{href}">{escape(deck.title[lang])}</a></td>
 </tr>''')
     return f'''
 <main id="main" class="shell index">
-<div class="index-heading"><h1>{copy['library']}</h1><p>{copy['index_count'].format(n=len(decks))}</p></div>
+<h1>{copy['library']}</h1>
 <table><thead><tr><th scope="col">{copy['date']}</th><th scope="col">{copy['event']}</th>
 <th scope="col">{copy['talk']}</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
 </main>'''
 
 
-def render_group(group, lang, depth, anchor):
-    heading = min(depth + 2, 6)
+def render_group(group, lang, anchor):
     items = []
-    for i, node in enumerate(group["children"]):
+    for i, node in enumerate(group["children"], 1):
         if "children" in node:
-            items.append(render_group(node, lang, depth + 1, f"{anchor}-{i + 1}"))
-            continue
-        n = node["slide"]
-        label = f"Slide {n}" if lang == "en" else f"第 {n} 页"
-        leaf_heading = min(heading + 1, 6)
-        items.append(f'''
-<article class="slide" id="slide-{n}">
-<a class="page-no" href="#slide-{n}" aria-label="{label}">{n:02d}</a>
-<div><h{leaf_heading}>{escape(node["title"][lang])}</h{leaf_heading}>
-<p>{escape(node["summary"][lang])}</p></div></article>''')
-    return f'''
-<details class="group" id="{anchor}" open><summary>
-<h{heading}><span class="caret" aria-hidden="true"></span>{escape(group["title"][lang])}</h{heading}>
-<span class="range">{number_range(group)}</span></summary>
-<div class="children">{''.join(items)}</div></details>'''
+            items.append(render_group(node, lang, f"{anchor}-{i}"))
+        else:
+            n = node["slide"]
+            title = escape(node["title"][lang])
+            summary = escape(node["summary"][lang])
+            label = f"Slide {n}" if lang == "en" else f"第 {n} 页"
+            items.append(f'<li class="slide" id="slide-{n}"><a href="#slide-{n}" aria-label="{label}: {title}">'
+                         f'<span class="page-no">{n:02d}.</span> {title}</a> — {summary}</li>')
+    return (f'<li class="group" id="{anchor}"><strong>{escape(group["title"][lang])}</strong>'
+            f'<ul>{"".join(items)}</ul></li>')
 
 
 def outline_content(deck, lang, repository):
     copy = COPY[lang]
-    sections = []
-    navigation = []
-    for i, group in enumerate(deck.groups, start=1):
-        anchor = f"section-{i}"
-        navigation.append(f'<li><a href="#{anchor}"><span>{escape(group["title"][lang])}</span>'
-                          f'<span class="range">{number_range(group)}</span></a></li>')
-        sections.append(render_group(group, lang, 0, anchor))
-    back = relative(page_path(lang, deck), page_path(lang))
+    sections = [render_group(group, lang, f"section-{i}") for i, group in enumerate(deck.groups, 1)]
     edit = ""
     if lang in deck.sources:
         url = f"https://github.com/{repository}/edit/main/decks/{deck.key}/{quote(deck.sources[lang])}"
         edit = f'<a class="edit" href="{escape(url)}">{copy["edit"]} ↗</a>'
     return f'''
 <main id="main" class="shell">
-<header class="talk-header"><a href="{back}" class="back">← {copy['library']}</a>
-<h1>{escape(deck.title[lang])}</h1>
+<header class="talk-header"><h1>{escape(deck.title[lang])}</h1>
 <p class="metadata"><span>{escape(deck.event[lang])}</span>
 <span class="date">{date_html(deck, lang)} {date_note(deck, lang)}</span>
 <span>{copy['count'].format(n=deck.count)}</span>{edit}</p></header>
-<div class="outline">
-<nav class="contents" aria-label="{copy['contents']}"><strong>{copy['contents']}</strong><ul>{''.join(navigation)}</ul></nav>
-<div class="chapters">{''.join(sections)}</div></div></main>'''
+<ul class="outline">{''.join(sections)}</ul></main>'''
 
 
-def html_page(lang, deck, content):
+def html_page(route, deck, content):
+    lang = route or "zh"
     copy = COPY[lang]
-    page = page_path(lang, deck)
+    page = page_path(route, deck)
     assets = Path("assets")
     logo = "penguinharness.png"
     links = []
@@ -304,12 +276,14 @@ def html_page(lang, deck, content):
         selected = ' aria-current="page"' if code == lang else ""
         links.append(f'<a class="language" lang="{locale}" hreflang="{locale}" href="{url}"{selected}>'
                      f'{"中文" if code == "zh" else "English"}</a>')
+    default = relative(page, page_path(None, deck))
+    alternates.append(f'<link rel="alternate" hreflang="x-default" href="{default}">')
     label = f"{deck.title[lang] if deck else copy['library']} · PenguinHarness"
     return f'''<!doctype html>
-<html lang="{LANGUAGES[lang]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="{LANGUAGES[lang]}" data-language-route="{route or 'auto'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(label)}</title>{''.join(alternates)}
 <link rel="stylesheet" href="{relative(page, assets / 'site.css')}">
-<script src="{relative(page, assets / 'site.js')}" defer></script></head>
+<script src="{relative(page, assets / 'site.js')}"></script></head>
 <body><a class="skip" href="#main">{copy['skip']}</a>
 <div class="topbar"><div class="shell bar-inner">
 <a href="{relative(page, page_path(lang))}" class="brand"><img src="{relative(page, assets / logo)}" alt="PenguinHarness"></a>
@@ -341,14 +315,15 @@ def build(root, out, repository="Prism-Shadow/penguin-harness-slides"):
     assets.mkdir(parents=True, exist_ok=True)
     for name in ("site.css", "site.js", "penguinharness.png"):
         shutil.copyfile(ASSETS / name, assets / name)
-    for lang in LANGUAGES:
-        index = out / page_path(lang)
+    for route in (None, *LANGUAGES):
+        lang = route or "zh"
+        index = out / page_path(route)
         index.parent.mkdir(parents=True, exist_ok=True)
-        index.write_text(html_page(lang, None, index_content(decks, lang)), encoding="utf-8")
+        index.write_text(html_page(route, None, index_content(decks, lang, route)), encoding="utf-8")
         for deck in decks:
-            detail = out / page_path(lang, deck)
+            detail = out / page_path(route, deck)
             detail.parent.mkdir(parents=True, exist_ok=True)
-            detail.write_text(html_page(lang, deck, outline_content(deck, lang, repository)), encoding="utf-8")
+            detail.write_text(html_page(route, deck, outline_content(deck, lang, repository)), encoding="utf-8")
     (out / ".nojekyll").touch()
     print(f"{len(decks)} presentations, {sum(d.count for d in decks)} slides, two languages -> {out}")
 

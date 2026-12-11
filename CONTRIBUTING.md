@@ -34,16 +34,16 @@ The release workflow checks out that tag, builds the named deck and publishes th
 
 Each talk has one outline per language, shared by its template editions. Start with the [PyTorch Day metadata](decks/pytorch-day-china-2026/outline.json) and its [中文](decks/pytorch-day-china-2026/docs/slide-outline.md) and [English](decks/pytorch-day-china-2026/docs/slide-outline.en.md) Markdown sources. In `outline.json`, record the event date and conference or occasion in both languages. For a general introduction, use its release date and set `date_type` to `release`.
 
-Use the talk title as the H1, then headings for sections and subsections. Put one numbered leaf under a section for each actual slide, in presentation order. Keep the section structure and page numbers aligned across languages. For example:
+Write the outline as a single Markdown bullet list. Start with the talk title, indent two spaces for each section or subsection, and put each slide under its section. The numbered leaves follow the PowerPoint order and include the slide title and summary on one line. Match the nesting and page numbers across languages.
 
 ```md
-# Example talk
-
-## Model training
-
-### Memory efficiency
-
-- **01. How much GPU memory does fine-tuning need?** — Compare the memory required for the two quantization settings.
+- Example talk
+  - Model training
+    - Memory efficiency
+      - **01. How much GPU memory does fine-tuning need?** — Compare the memory required for the two quantization settings.
+    - **02. What changes in training?** — Identify the trainable matrices.
 ```
+
+The root catalog and unprefixed deck URLs select a language using the reader’s saved choice or browser language. Share URLs beginning with `/zh/` or `/en/` for a specific language. Append `#slide-2` to link to page two.
 
 Preview the catalog with `python3 scripts/build_pages.py --out dist/outlines-preview` using a new or empty output folder. Open its `index.html` locally. When you commit an outline to `main`, GitHub Actions checks the outline against the PowerPoint page count and republishes the site. You can also open a talk on the site and use its edit link to change the corresponding Markdown file on GitHub.

@@ -1,7 +1,7 @@
-# PyTorch Day China 2026 v0.3.0
+# PyTorch Day China 2026 v0.4.0
 
-English conference and PenguinHarness editions, each with 31 slides and 20 minutes of speaker notes. Presenter: **Yaowei Zheng**.
+English conference and PenguinHarness editions by **Yaowei Zheng**, with 31 slides and 20 minutes of timed speaker notes.
 
-The talk follows the speaker’s seven-part outline. Each LlamaFactory and PenguinHarness capability gets its own problem, implementation and example. The results section follows the Qwen3.5-0.8B router from environment setup and dataset construction through learning-rate trials, checkpoint selection, answering cost and resource use.
+This edition redraws the QLoRA projection, the file-based agent loop, the Connect Anything workflow, plugin isolation and the domain router. Each diagram shows the components and decisions discussed on that slide. Shorter slide text leaves room for the original GDPevo paper, workbench screenshots and the PenguinHarness WeChat QR code.
 
-Both editions include the Connect Anything diagram, the GDPevo paper’s first page, the two application screenshots and the PenguinHarness WeChat invitation from the previous public talk. The editable PowerPoints, PDFs and original templates are attached below.
+The public routing experiment uses Qwen3.5-0.8B. The loss chart includes an editable workbook. The conference and project editions are available in PowerPoint and PDF, together with their source templates.
