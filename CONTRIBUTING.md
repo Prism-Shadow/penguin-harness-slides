@@ -29,3 +29,21 @@ git push origin deck/example-talk/v0.1.0
 ```
 
 The release workflow checks out that tag, builds the named deck and publishes the PPTX, PDF, original template files and SHA256SUMS. A manual workflow run can retry the same tag. A published release stays fixed. Use a new patch tag to ship a correction. CI validates manifests on pull requests and main.
+
+## Publish a bilingual outline
+
+Each talk has one outline per language, shared by its template editions. Start with the [PyTorch Day metadata](decks/pytorch-day-china-2026/outline.json) and its [中文](decks/pytorch-day-china-2026/docs/slide-outline.md) and [English](decks/pytorch-day-china-2026/docs/slide-outline.en.md) Markdown sources. In `outline.json`, record the event date and conference or occasion in both languages. For a general introduction, use its release date and set `date_type` to `release`.
+
+Use the talk title as the H1, then headings for sections and subsections. Put one numbered leaf under a section for each actual slide, in presentation order. Keep the section structure and page numbers aligned across languages. For example:
+
+```md
+# Example talk
+
+## Model training
+
+### Memory efficiency
+
+- **01. How much GPU memory does fine-tuning need?** — Compare the memory required for the two quantization settings.
+```
+
+Preview the catalog with `python3 scripts/build_pages.py --out dist/outlines-preview` using a new or empty output folder. Open its `index.html` locally. When you commit an outline to `main`, GitHub Actions checks the outline against the PowerPoint page count and republishes the site. You can also open a talk on the site and use its edit link to change the corresponding Markdown file on GitHub.

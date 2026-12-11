@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-11",
+  "date_type": "release",
+  "event": {
+    "zh": "项目介绍",
+    "en": "Project introduction"
+  },
+  "title": {
+    "zh": "PenguinHarness",
+    "en": "PenguinHarness"
+  },
+  "sources": {
+    "zh": "docs/slide-outline.md",
+    "en": "docs/slide-outline.en.md"
+  }
+}

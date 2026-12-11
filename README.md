@@ -2,6 +2,8 @@
 
 Public conference talks about PenguinHarness and LlamaFactory. Every talk has an editable PowerPoint source, speaker notes, its own version history and downloadable editions.
 
+Browse the dated catalog and open a slide-by-slide outline in either language. [中文演讲目录](https://prism-shadow.github.io/penguin-harness-slides/) · [English presentation catalog](https://prism-shadow.github.io/penguin-harness-slides/en/)
+
 | Presentation | Source | Release |
 | --- | --- | --- |
 | PyTorch Day China 2026, 20 minutes, English | [Conference and branded editions](decks/pytorch-day-china-2026/) | [v0.2.0](https://github.com/Prism-Shadow/penguin-harness-slides/releases/tag/deck/pytorch-day-china-2026/v0.2.0) |
