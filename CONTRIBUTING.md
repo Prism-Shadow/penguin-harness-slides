@@ -36,7 +36,7 @@ The release workflow checks out that tag, builds the named deck and publishes th
 
 Each talk has one outline per language, shared by its template editions. Start with the [PyTorch Day metadata](decks/pytorch-day-china-2026/outline.json) and its [中文](decks/pytorch-day-china-2026/docs/slide-outline.md) and [English](decks/pytorch-day-china-2026/docs/slide-outline.en.md) Markdown sources. In `outline.json`, record the event date and conference or occasion in both languages. For a general introduction, use its release date and set `date_type` to `release`.
 
-Write the outline as a single Markdown bullet list. Start with the talk title, indent two spaces for each section or subsection, and put each slide under its section. The numbered leaves follow the PowerPoint order and include the slide title and summary on one line. Match the nesting and page numbers across languages.
+Write the outline as a single Markdown bullet list. Start with the talk title. Put a standalone slide directly under the title and group related slides under a shared topic. Indent two spaces per level. Each numbered leaf corresponds to one PowerPoint slide. Its title should state the problem, mechanism or measured result in a short line that makes sense on its own. The website shows titles by default and readers can turn on the summaries. Match the nesting and page numbers across languages.
 
 ```md
 - Example talk
@@ -46,7 +46,7 @@ Write the outline as a single Markdown bullet list. Start with the talk title, i
     - **02. What changes in training?** — Identify the trainable matrices.
 ```
 
-To show the actual cover in the catalog, export the first slide of the main edition as a 16:9 PNG and save it as `scripts/site_assets/covers/<deck-id>.png`. Replace it when the cover changes. Download links follow the validated PPTX paths in `deck.json`, with the first edition shown as the primary download.
+The catalog lists the date, event and talk title. Download links follow the validated PPTX paths in `deck.json`, with the first edition shown as the primary download.
 
 The root catalog and unprefixed deck URLs select a language using the reader’s saved choice or browser language. Share URLs beginning with `/zh/` or `/en/` for a specific language. Append `#slide-2` to link to page two.
 

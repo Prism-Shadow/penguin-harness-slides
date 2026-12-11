@@ -107,14 +107,26 @@ class PagesTests(unittest.TestCase):
         self.assertIn('href="../../../decks/conference-talk/index.html"', en)
         self.assertIn('<strong class="group-heading">Opening</strong><ul id="items-section-1">', en)
         self.assertIn('<li class="slide" id="slide-1">', en)
-        self.assertIn('<nav class="section-nav" aria-label="Sections">', en)
-        self.assertIn('<a href="#section-1">Opening</a>', en)
+        self.assertNotIn('class="section-nav"', en)
+        self.assertIn('type="checkbox" id="summaries" aria-controls="outline"', en)
+        self.assertIn('<span class="summary"> — A &lt;script&gt; tag.</span>', en)
         self.assertNotIn("<details", en)
         self.assertIn('hreflang="zh-CN" href="../../../zh/decks/conference-talk/index.html"', en)
         neutral = (self.out / "decks/conference-talk/index.html").read_text()
         self.assertIn('data-language-route="auto"', neutral)
         zh = (self.out / "zh/decks/conference-talk/index.html").read_text()
         self.assertIn("https://github.com/example/slides/edit/main/decks/conference-talk/docs/outline.md", zh)
+
+    def test_standalone_slides_and_nested_groups_share_one_list(self):
+        for path, source, marker in ((self.en, self.english, "Question"), (self.zh, self.chinese, "问题")):
+            first_leaf = next(line.strip() for line in source.splitlines() if marker in line)
+            path.write_text("\n".join([source.splitlines()[0], "  " + first_leaf, *source.splitlines()[-2:]]))
+        deck = pages.read_deck(self.folder)
+        self.assertEqual(deck.groups[0]["slide"], 1)
+        self.assertEqual(deck.groups[1]["children"][0]["slide"], 2)
+        html = pages.outline_content(deck, "en", "example/slides", "en")
+        self.assertIn('<ul id="outline" class="outline"><li class="slide" id="slide-1">', html)
+        self.assertEqual(html.count('id="slide-'), 2)
 
     def test_translation_structure_and_slide_order(self):
         self.en.write_text(self.english.replace("    - Case study\n      -", "    -"))
