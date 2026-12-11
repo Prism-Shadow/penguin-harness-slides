@@ -20,33 +20,32 @@
       - **12. Qwen4 and HyperParallel on Ascend** — HyperParallel supports FSDP2 and is adding TP and EP, with EP tested on Qwen3. On 16 Ascend devices, Qwen4-35B-A3B took 4.71 s/step versus 17.38 natively, with TP and EP disabled.
   - PenguinHarness: a continuously evolving Harness OS
     - A shared foundation for agent apps at lower cost
-      - **13. Every team needs a different agent** — Coding and operations agents need different tools but share the same loop for calling models, running tools and recording results.
-      - **14. An agent can edit its own harness** — An agent edits its model, instructions and tools in files to create a new variant. Skills, CLI commands and MCP servers extend the same execution loop.
-      - **15. Connect your agent to enterprise tools** — Agents generate Skills or MCP connectors for Gmail, Slack and Feishu. Seven built-in tools keep requests small, and a stable prompt prefix enables caching.
+      - **13. How can one harness serve two different teams?** — Engineering reviews a code diff. Support operations uses a ticket queue to assign owners. The two workflows need different actions and interfaces on a shared model.
+      - **14. An agent can edit its own harness** — The agent edits AGENTS.md, its skills or its YAML configuration. New sessions load the files. The ReAct loop sends model requests through MMSP and runs approved tool calls through the environment.
+      - **15. Connect your agent to enterprise tools** — Agents extend the shared loop with Skills and MCP connectors. Three published catalogs list 7 built-ins for PenguinHarness, 8 for Pi and 54 names for Claude Code, including conditionally available tools.
     - Easier agent tuning through self-improvement
-      - **16. Optimizer and evaluator agents drive self-evolution** — The Optimizer Agent edits the target. Evaluator Agents run cases in parallel and return scores and execution traces. The original PenguinHarness diagram shows the handoffs.
+      - **16. How can agents tune their own skills reliably?** — An optimizer edits the target agent. Independent evaluators run cases in parallel and return scores and traces so regressions become visible.
       - **17. A revision advances only when its score improves** — Snapshot the current agent, score the revision on the same cases and keep it only if the score rises. OPRO, APE and ACE share this evaluation loop.
-      - **18. PenguinHarness solved 10 of 15 tasks for $0.55** — On the public data-analysis benchmark, PenguinHarness + DeepSeek solved 10/15 tasks for $0.55. Claude Code + Opus solved 8/15 for $38.48, and Codex + GPT solved 8/15 for $19.41. Costs are suite totals.
+      - **18. PenguinHarness solved 10 of 15 tasks for $0.55** — Two bar charts compare the three stacks on the same 15 data-analysis tasks. PenguinHarness with DeepSeek solved 10 for $0.55. Claude Code and Codex each solved eight, for $38.48 and $19.41 respectively.
     - A personal OS for building the apps you imagine
-      - **19. A chat box cannot serve every workflow** — Slides need a canvas, while training runs need curves and logs. Building each interface with an SDK repeats the work of connecting it to the runtime.
-      - **20. An installable workbench for each task** — Workbench plugins load in isolation and update in place through HMR. The project reports support for more than 100 workbenches.
+      - **19. What gets lost in a chat box?** — Impress exposes an object’s handles, guides and coordinates. A training workbench exposes the training and validation loss curves. Each interface puts the evidence for its decision in view.
+      - **20. How does a workbench update while other apps run?** — A watcher groups file changes and loads one content revision. The runtime checks types and module wiring, then swaps a successful build into the app’s slot. Failed builds leave the serving revision intact.
       - **21. A slide editor and a training workbench** — Install a slide editor or a LlamaFactory training workbench from the app store. The same plugin system supports custom apps.
   - Open-source achievements
-    - **22. What the open-source community has built** — LlamaFactory reports 3M+ downloads, 500+ supported models, 13k+ community-trained models and a #1 GitHub Trending appearance. On Dec 12, 2026, LlamaFactory had 76.5k stars and 294 contributors, compared with 3.75k stars and 39 contributors for PenguinHarness.
-    - **23. Where teams use LlamaFactory** — OpenAI lists a LlamaFactory gpt-oss example. AMD ROCm, NVIDIA RTX, AWS SageMaker and Alibaba Cloud also publish tools, examples or guides.
+    - **22. The LlamaFactory and PenguinHarness communities** — LlamaFactory reached 76.5k stars and 294 contributors, and PenguinHarness reached 3.78k stars and 39 contributors. LlamaFactory reports 500+ supported base models, 13,000+ community-trained models and 3M+ downloads. It once ranked first on GitHub Trending’s daily list. OpenAI, AMD, NVIDIA and AWS publish related training resources or cases.
   - An AutoResearch experiment in autonomous model post-training
     - Training objective
-      - **24. When is a stronger model worth calling?** — The public experiment fine-tunes Qwen3.5-0.8B to send low-risk questions to hy4-flash and high-risk ones to hy4 with thinking. Always using hy4 provides the cost and accuracy baseline.
+      - **23. A small router decides which model answers** — Two recorded requests pass through Qwen3.5-0.8B. An addition question scores 0.159 and goes to hy4-flash. A committee-counting question scores 0.268 and goes to hy4. The cutoff is 0.192.
     - Training workflow
       - Environment setup
-        - **25. Give the agent a GPU and a workbench** — DeepSeek V4.1 Flash drives the PenguinHarness agent. A pinned LlamaFactory container on one GPU lets it fetch models, run the CLI and inspect results.
+        - **24. Give the agent a GPU and a workbench** — DeepSeek V4.1 Flash drives the PenguinHarness agent. A pinned LlamaFactory container on one GPU lets it fetch models, run the CLI and inspect results.
       - Prepare and validate the dataset
-        - **26. Build the dataset from six public sources** — Questions come from SuperGPQA, MMLU-Pro, MATH-500, AIME 2025, Big-Math and WebInstruct. The agent checks three flash answers per question against verifiable answers and sets aside 800 training, 200 validation and 300 held-out test items.
+        - **25. From a public question to a router training label** — An example data-preparation prompt sets up the six-source collection and grading procedure. A real MATH-500 training row shows the router instruction, question, three recorded flash answers and the resulting 0.67 difficulty label.
       - Train, validate, adjust and retrain
-        - **27. How the agent tested three learning rates** — The workbench trial tested 1e−4, 5e−5 and 2e−4. Validation losses were 0.1647, 0.1684 and 0.1687 respectively, so the agent kept 1e−4.
+        - **26. Halving the learning rate improved validation AUC** — With the binary target, LoRA rank 64 and three epochs fixed, the lower learning rate achieved 0.736 validation AUC versus 0.703 at the reference rate and 0.632 at the higher rate. The rank-16 reference run supplies the later cost comparison.
       - Training results
-        - **28. Which training checkpoint did we keep?** — The public run used rank-16 LoRA and a 1e−4 learning rate for three epochs (150 steps), selecting checkpoint 125. Final training-interval loss was 0.1547 and final validation loss was 0.1633.
-        - **29. Routing cut test answering cost by 17.4%** — Routing 88/300 questions to flash cut test cost by 17.4% (CNY 14.76 to 12.20), with 212 correct (70.7%) versus 217 (72.3%) for hy4 alone. Validation accuracy was 85.0% versus 86.0%.
-        - **30. What one run consumed** — Training and validation took 4 min 14 s on one 32 GB GPU, 6,000 labeling calls used 9.99M tokens, and separate learning-rate trials took 14 min. Peak memory, end-to-end time and agent tokens were unreported.
+        - **27. Which training checkpoint did we keep?** — The public run used rank-16 LoRA and a 1e−4 learning rate for three epochs (150 steps), selecting checkpoint 125. Final training-interval loss was 0.1547 and final validation loss was 0.1633.
+        - **28. Routing cut test answering cost by 17.4%** — On the same 300 test questions, the answering bill fell from CNY 14.76 to CNY 12.20. The router sent 88 questions to flash. Correct answers fell from 217 to 212.
+        - **29. Resources behind the router experiment** — The trainer logged 4 min 14 s on a GPU with 32 GB capacity. Dataset labeling used 9,987,652 tokens across 6,000 calls. A separate workbench search took 14 minutes.
   - Closing slide
-    - **31. Build RSI infrastructure with us** — Find LlamaFactory and PenguinHarness on GitHub or join the PenguinHarness WeChat group to share a training recipe, evaluation task or app.
+    - **30. Build RSI infrastructure with us** — Find LlamaFactory and PenguinHarness on GitHub or join the PenguinHarness WeChat group to share a training recipe, evaluation task or app.

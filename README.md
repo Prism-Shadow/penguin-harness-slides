@@ -6,7 +6,7 @@ Browse talks by date, event and title, then open their slide-by-slide outlines. 
 
 | Presentation | Source | Release |
 | --- | --- | --- |
-| PyTorch Day China 2026, 20 minutes, English | [Conference and branded editions](decks/pytorch-day-china-2026/) | [v0.5.0](https://github.com/Prism-Shadow/penguin-harness-slides/releases/tag/deck/pytorch-day-china-2026/v0.5.0) |
+| PyTorch Day China 2026, 20 minutes, English | [Conference and branded editions](decks/pytorch-day-china-2026/) | [v0.6.0](https://github.com/Prism-Shadow/penguin-harness-slides/releases/tag/deck/pytorch-day-china-2026/v0.6.0) |
 | PenguinHarness introduction, English | [Six-slide overview](decks/penguinharness-overview/) | [v0.1.0](https://github.com/Prism-Shadow/penguin-harness-slides/releases/tag/deck/penguinharness-overview/v0.1.0) |
 
 ## Author and release a talk

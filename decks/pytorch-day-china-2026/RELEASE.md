@@ -1,7 +1,9 @@
-# PyTorch Day China 2026 v0.5.0
+# PyTorch Day China 2026 v0.6.0
 
-English conference and PenguinHarness editions. The 31-slide talk has 20 minutes of timed speaker notes. **Yaowei Zheng**, LlamaFactory Maintainer, PrismShadow CTO.
+Both English editions have 30 slides and 20 minutes of timed notes. Yaowei Zheng presents as LlamaFactory Maintainer, PrismShadow CTO.
 
-Slide 7 follows a Llama-style decoder into causal attention and the query projection. The diagram shows frozen quantized weights alongside the trainable low-rank update. Slide 16 reproduces the original Optimizer Agent and Evaluator Agents workflow from the [PenguinHarness workbench](https://penguin.ooo/#self-evolution). Slide 17 shows how the score determines which agent revision survives. Slide 18 shows tasks solved and total cost for three deployed stacks on the same 15 tasks.
+The PenguinHarness section opens with code review and an operations queue. The file-editing architecture follows an agent change into the runtime. The tool comparison shows the published catalog of each harness. The self-improvement section starts with a question and follows the optimizer and parallel evaluators through the [official workflow](https://penguin.ooo/#self-evolution). Two bar charts compare tasks solved and total cost. The workbench example shows how hot reload handles a change to one plugin.
 
-The model training section includes a VRAM budget comparison. The routing experiment shows the decisions for all 300 held-out questions alongside the cost and accuracy trade-off. The public reference run uses Qwen3.5-0.8B. Both template editions are available in PowerPoint and PDF.
+Slide 22 combines GitHub star history and open-source metrics with platform documentation from OpenAI, AMD, NVIDIA and AWS. The experiment follows two held-out requests through the router, shows a real labeled training example and compares learning rates at fixed rank and epoch count.
+
+The closing results distinguish the rank-64 learning-rate sweep from the published rank-16 reference run. The test answering bill fell from CNY 14.76 to CNY 12.20, and correct answers fell from 217 to 212 out of 300. The resource table separates training time, GPU capacity, labeling usage and a separately timed workbench search. [Router Lab results](https://github.com/Prism-Shadow/penguin-harness-llm-dev/blob/bb0bb92fc061e81d1dac98d77bf16aaa70c373fb/router-lab/results/main.md)
