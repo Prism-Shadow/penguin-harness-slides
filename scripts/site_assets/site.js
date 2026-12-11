@@ -84,33 +84,11 @@
         });
         heading.replaceChildren(button);
       }
-      const sectionLinks = [...document.querySelectorAll(".section-nav a")];
-      const sections = sectionLinks.map(link => document.getElementById(link.hash.slice(1)));
-      const toolbar = document.querySelector(".outline-bar");
-      function highlightSection() {
-        const readingLine = toolbar.getBoundingClientRect().bottom + 24;
-        let current = sections[0];
-        for (const section of sections) {
-          if (section.getBoundingClientRect().top > readingLine) break;
-          current = section;
-        }
-        for (const [i, link] of sectionLinks.entries()) {
-          if (sections[i] === current) link.setAttribute("aria-current", "location");
-          else link.removeAttribute("aria-current");
-        }
-      }
-      const observer = new IntersectionObserver(highlightSection, {rootMargin: "-15% 0px -65%"});
-      sections.forEach(section => observer.observe(section));
-      for (const [i, link] of sectionLinks.entries()) {
-        link.addEventListener("click", () => {
-          const toggle = sections[i].querySelector(":scope > .group-heading button");
-          if (toggle.getAttribute("aria-expanded") === "false") toggle.click();
-        });
-      }
       const jumpForm = jump.closest("form");
       jumpForm.hidden = false;
       function revealTarget(focus = false) {
-        const target = document.getElementById(location.hash.slice(1));
+        const mark = document.getElementById(location.hash.slice(1));
+        const target = mark?.closest(".slide, .group");
         const isSlide = target?.classList.contains("slide");
         jump.value = isSlide ? target.id.slice(6) : "";
         if (!target || (!isSlide && !target.classList.contains("group"))) return;

@@ -1,51 +1,42 @@
 - RSI with LlamaFactory: Autonomous Qwen3.8 Post-Training on Domain Tasks
-  - Title slide
-    - **01. RSI with LlamaFactory: Autonomous Qwen3.8 Post-Training on Domain Tasks** — Yaowei Zheng, LlamaFactory Maintainer, PrismShadow CTO, introduces model and agent tuning.
-  - The problem: models and agents need tuning, yet environments are hard to configure and algorithms are hard to reproduce
-    - **02. A broken mug needs a policy and a workflow** — A replacement request calls for two decisions. The model interprets the policy and asks for evidence. The agent finds the order and submits or escalates the claim.
-  - LlamaFactory: unified, efficient and easy-to-use model fine-tuning
-    - One interface for models, algorithms and hardware
-      - **03. Every combination needs a compatible training path** — Three model families, three tuning methods and three device backends already create 27 possible combinations. A highlighted Qwen–SFT–Ascend path illustrates the compatibility work.
-      - **04. One training interface for 500+ models** — The data worker standardizes examples and the model loader prepares weights and adapters. Both feed a stage-specific trainer. Its configuration selects the optimizer and distributed runtime.
-      - **05. Qwen4 trains through the same interface** — A real 30-step Qwen4-35B-A3B validation run reports mean training loss for steps 1–5 and 26–30. Full SFT on 16 Ascend devices and fused LoRA on two devices both completed.
-    - Reducing memory use with quantization and LoRA
-      - **06. Full fine-tuning reaches 1.2 TB at 70B** — The LlamaFactory guide estimates 120, 240, 600 and 1,200 GB for mixed-precision full fine-tuning at 7B, 14B, 30B and 70B parameters.
-      - **07. Inside a Transformer with QLoRA** — Follow tokens through a Llama-style decoder, then zoom into its query projection. QLoRA keeps the 4-bit base frozen and trains the two low-rank factors.
-      - **08. A 30B model on a 16 GB GPU** — For the same 30B model, LlamaFactory estimates 64 GB for 16-bit LoRA, 24 GB for 4-bit QLoRA and 16 GB for 2-bit QLoRA.
-    - Easier fine-tuning through a visual interface and CLI
-      - **09. Why does the same recipe fail on my machine?** — Before training, a developer must match the runtime to the driver, map the dataset fields and select adapter targets. These choices can stop a job before the first optimizer step.
-      - **10. One Docker image, two ways to train** — The English LlamaBoard form exposes model, quantization and dataset controls. The command line can run a saved recipe. The slide pairs a live interface capture with output from an actual CLI run.
-      - **11. A coding agent runs a four-step fine-tuning check** — A specific request sets the model, LoRA rank, dataset split, hardware, seed and outputs. The resulting local CPU smoke test completed four optimizer steps, wrote an adapter and logged validation loss 11.9608.
-    - Recent updates
-      - **12. Qwen4 and HyperParallel on Ascend** — The Hugging Face model card identifies Qwen4-35B-A3B. On 16 Ascend NPUs, its matched BF16 run reports median steps of 17.38 seconds with native FSDP2 and 4.71 seconds with HyperParallel FSDP.
-  - PenguinHarness: a continuously evolving Harness OS
-    - A shared foundation for agent apps at lower cost
-      - **13. How can one harness serve two different teams?** — Engineering reviews a code diff. Support operations uses a ticket queue to assign owners. The two workflows need different actions and interfaces on a shared model.
-      - **14. An agent can edit its own harness** — The agent edits AGENTS.md, its skills or its YAML configuration. New sessions load the files. The ReAct loop sends model requests through MMSP and runs approved tool calls through the environment.
-      - **15. Connect your agent to enterprise tools** — Agents extend the shared loop with Skills and MCP connectors. Three published catalogs list 7 built-ins for PenguinHarness, 8 for Pi and 54 names for Claude Code, including conditionally available tools.
-    - Easier agent tuning through self-improvement
-      - **16. Why is a failing agent hard to fix by hand?** — A new receipt instruction fixes a missing-proof case but blocks a verified duplicate-charge claim. A prompt author must discover which other cases the edit changed.
-      - **17. How optimizer and evaluator agents work together** — The Optimizer dispatches parallel Evaluators and uses returned scores and traces to edit the target. The RSI platform ships Default, OPRO, APE, ACE, AWM, SkillAdam, SkillOpt, OpenSkill, TRACE and RRSI. RSIAgent is a community toolkit.
-      - **18. PenguinHarness solved 10 of 15 tasks for $0.55** — Two bar charts compare the three stacks on the same 15 data-analysis tasks. PenguinHarness with DeepSeek solved 10 for $0.55. Claude Code and Codex each solved eight, for $38.48 and $19.41 respectively.
-    - A personal OS for building the apps you imagine
-      - **19. What gets lost in a chat box?** — A slide author needs selection handles to position a text box. A training operator needs two curves to inspect learning. These actions require different work surfaces.
-      - **20. How one workbench reloads inside a running harness** — A file change enters a per-instance queue in WorkbenchService. The compiler validates types, interfaces and slots, and the registry swaps only the affected module tree. The Web client receives build and update events.
-      - **21. A slide editor and a training workbench** — Install a slide editor or a LlamaFactory training workbench from the app store. The same plugin system supports custom apps.
-  - Open-source achievements
-    - **22. The LlamaFactory and PenguinHarness communities** — LlamaFactory reached 76.5k stars and 294 contributors, and PenguinHarness reached 3.78k stars and 39 contributors. LlamaFactory reports 500+ supported base models, 13,000+ community-trained models and 3M+ downloads. It once ranked first on GitHub Trending’s daily list. OpenAI, AMD, NVIDIA and AWS publish related training resources or cases.
-  - An AutoResearch experiment in autonomous model post-training
-    - Training objective
-      - **23. A small router decides which model answers** — Two recorded requests pass through Qwen3.5-0.8B. An addition question scores 0.159 and goes to hy4-flash. A committee-counting question scores 0.268 and goes to hy4. The cutoff is 0.192.
-    - Training workflow
-      - Environment setup
-        - **24. Give the agent a GPU and a workbench** — DeepSeek V4.1 Flash drives the PenguinHarness agent. A pinned LlamaFactory container on one GPU lets it fetch models, run the CLI and inspect results.
-      - Prepare and validate the dataset
-        - **25. From a public question to a router training label** — An example data-preparation prompt sets up the six-source collection and grading procedure. A real MATH-500 training row shows the router instruction, question, three recorded flash answers and the resulting 0.67 difficulty label.
-      - Train, validate, adjust and retrain
-        - **26. Halving the learning rate improved validation AUC** — With the binary target, LoRA rank 64 and three epochs fixed, the lower learning rate achieved 0.736 validation AUC versus 0.703 at the reference rate and 0.632 at the higher rate. The rank-16 reference run supplies the later cost comparison.
-      - Training results
-        - **27. Which training checkpoint did we keep?** — The public run used rank-16 LoRA and a 1e−4 learning rate for three epochs (150 steps), selecting checkpoint 125. Final training-interval loss was 0.1547 and final validation loss was 0.1633.
-        - **28. Routing cut test answering cost by 17.4%** — On the same 300 test questions, the answering bill fell from CNY 14.76 to CNY 12.20. The router sent 88 questions to flash. Correct answers fell from 217 to 212.
-        - **29. Resources behind the router experiment** — The trainer logged 4 min 14 s on a GPU with 32 GB capacity. Dataset labeling used 9,987,652 tokens across 6,000 calls. A separate workbench search took 14 minutes.
-  - Closing slide
-    - **30. Build RSI infrastructure with us** — Open PenguinHarness to build a workbench, browse the English Awesome RSI research map for methods and benchmarks, or open the LlamaFactory and PenguinHarness source repositories. The QR code opens the PenguinHarness WeChat group.
+  - **01. From fine-tuning models to tuning agents** — Yaowei Zheng, LlamaFactory Maintainer, PrismShadow CTO, introduces model and agent tuning.
+  - **02. Replacing a broken mug requires a policy decision and an agent to file the claim** — A replacement request calls for two decisions. The model interprets the policy and asks for evidence. The agent finds the order and submits or escalates the claim.
+  - LlamaFactory brings model tuning into one framework
+    - One training interface for models, algorithms and hardware
+      - **03. Three model families, three methods and three backends yield 27 combinations** — Three model families, three tuning methods and three device backends already create 27 possible combinations. A highlighted Qwen–SFT–Ascend path illustrates the compatibility work.
+      - **04. Separate data, model and training layers support 500+ models** — The data worker standardizes examples and the model loader prepares weights and adapters. Both feed a stage-specific trainer. Its configuration selects the optimizer and distributed runtime.
+      - **05. Qwen4 runs full fine-tuning and LoRA through the same interface** — A real 30-step Qwen4-35B-A3B validation run reports mean training loss for steps 1–5 and 26–30. Full SFT on 16 Ascend devices and fused LoRA on two devices both completed.
+    - Quantization and LoRA reduce training memory
+      - **06. Full fine-tuning a 70B model needs an estimated 1.2 TB** — The LlamaFactory guide estimates 120, 240, 600 and 1,200 GB for mixed-precision full fine-tuning at 7B, 14B, 30B and 70B parameters.
+      - **07. QLoRA freezes 4-bit weights and trains two low-rank matrices** — Follow tokens through a Llama-style decoder, then zoom into its query projection. QLoRA keeps the 4-bit base frozen and trains the two low-rank factors.
+      - **08. A 30B model needs an estimated 16 GB with 2-bit QLoRA** — For the same 30B model, LlamaFactory estimates 64 GB for 16-bit LoRA, 24 GB for 4-bit QLoRA and 16 GB for 2-bit QLoRA.
+    - Start a training run from a WebUI or a CLI
+      - **09. Driver, dataset and adapter mismatches can stop training before step one** — Before training, a developer must match the runtime to the driver, map the dataset fields and select adapter targets. These choices can stop a job before the first optimizer step.
+      - **10. One Docker image provides both LlamaBoard and the command line** — The English LlamaBoard form exposes model, quantization and dataset controls. The command line can run a saved recipe. The slide pairs a live interface capture with output from an actual CLI run.
+      - **11. A coding agent follows a prompt, trains LoRA for four steps and saves the adapter** — A specific request sets the model, LoRA rank, dataset split, hardware, seed and outputs. The resulting local CPU smoke test completed four optimizer steps, wrote an adapter and logged validation loss 11.9608.
+    - **12. HyperParallel cuts median Qwen4 step time from 17.38 to 4.71 seconds on 16 Ascend NPUs** — The Hugging Face model card identifies Qwen4-35B-A3B. On 16 Ascend NPUs, its matched BF16 run reports median steps of 17.38 seconds with native FSDP2 and 4.71 seconds with HyperParallel FSDP.
+  - PenguinHarness manages, tunes and delivers agents
+    - Two teams share one agent runtime
+      - **13. Code reviews and support queues need different workflows on the same model** — Engineering reviews a code diff. Support operations uses a ticket queue to assign owners. The two workflows need different actions and interfaces on a shared model.
+      - **14. An agent edits its configuration and skills for the next session to load** — The agent edits AGENTS.md, its skills or its YAML configuration. New sessions load the files. The ReAct loop sends model requests through MMSP and runs approved tool calls through the environment.
+      - **15. Seven built-in tools extend to enterprise systems through Skills and MCP** — Agents extend the shared loop with Skills and MCP connectors. Three published catalogs list 7 built-ins for PenguinHarness, 8 for Pi and 54 names for Claude Code, including conditionally available tools.
+    - Separate agents evaluate and optimize the target agent
+      - **16. A receipt rule fixes one refund case and blocks a verified duplicate charge** — A new receipt instruction fixes a missing-proof case but blocks a verified duplicate-charge claim. A prompt author must discover which other cases the edit changed.
+      - **17. Evaluators score runs in parallel and the Optimizer uses their traces to revise the agent** — The Optimizer dispatches parallel Evaluators and uses returned scores and traces to edit the target. The RSI platform ships Default, OPRO, APE, ACE, AWM, SkillAdam, SkillOpt, OpenSkill, TRACE and RRSI. RSIAgent is a community toolkit.
+      - **18. PenguinHarness with DeepSeek solves 10 of 15 tasks for $0.55** — Two bar charts compare the three stacks on the same 15 data-analysis tasks. PenguinHarness with DeepSeek solved 10 for $0.55. Claude Code and Codex each solved eight, for $38.48 and $19.41 respectively.
+    - Install a workbench for each task
+      - **19. Slide authors drag text boxes and training operators compare loss curves** — A slide author needs selection handles to position a text box. A training operator needs two curves to inspect learning. These actions require different work surfaces.
+      - **20. Hot reload replaces one workbench and keeps its last working build if compilation fails** — A file change enters a per-instance queue in WorkbenchService. The compiler validates types, interfaces and slots, and the registry swaps only the affected module tree. The Web client receives build and update events.
+      - **21. The app store installs a slide editor and a LlamaFactory training workbench** — Install a slide editor or a LlamaFactory training workbench from the app store. The same plugin system supports custom apps.
+  - **22. LlamaFactory reaches 76.5k GitHub stars and PenguinHarness approaches 3.8k** — LlamaFactory reached 76.5k stars and 294 contributors, and PenguinHarness reached 3.78k stars and 39 contributors. LlamaFactory reports 500+ supported base models, 13,000+ community-trained models and 3M+ downloads. It once ranked first on GitHub Trending’s daily list. OpenAI, AMD, NVIDIA and AWS publish related training resources or cases.
+  - AutoResearch trains a Qwen3.5-0.8B router
+    - **23. A small model routes questions to hy4-flash or hy4 by difficulty** — Two recorded requests pass through Qwen3.5-0.8B. An addition question scores 0.159 and goes to hy4-flash. A committee-counting question scores 0.268 and goes to hy4. The cutoff is 0.192.
+    - Prepare the data and train the router
+      - **24. DeepSeek drives the agent in a single-GPU LlamaFactory environment** — DeepSeek V4.1 Flash drives the PenguinHarness agent. A pinned LlamaFactory container on one GPU lets it fetch models, run the CLI and inspect results.
+      - **25. Questions from six sources get labels from flash’s error rate over three attempts** — An example data-preparation prompt sets up the six-source collection and grading procedure. A real MATH-500 training row shows the router instruction, question, three recorded flash answers and the resulting 0.67 difficulty label.
+      - **26. Halving the learning rate raises validation AUC from 0.703 to 0.736** — With the binary target, LoRA rank 64 and three epochs fixed, the lower learning rate achieved 0.736 validation AUC versus 0.703 at the reference rate and 0.632 at the higher rate. The rank-16 reference run supplies the later cost comparison.
+    - Checkpoint selection, answering cost and resource use
+      - **27. The separate rank-16 reference run selects checkpoint 125** — The public run used rank-16 LoRA and a 1e−4 learning rate for three epochs (150 steps), selecting checkpoint 125. Final training-interval loss was 0.1547 and final validation loss was 0.1633.
+      - **28. Answering 300 questions costs 17.4% less, with 212 correct answers versus 217** — On the same 300 test questions, the answering bill fell from CNY 14.76 to CNY 12.20. The router sent 88 questions to flash. Correct answers fell from 217 to 212.
+      - **29. Training takes 4 min 14 s on one GPU and dataset labeling uses 9.99M tokens** — The trainer logged 4 min 14 s on a GPU with 32 GB capacity. Dataset labeling used 9,987,652 tokens across 6,000 calls. A separate workbench search took 14 minutes.
+  - **30. Build workbenches with PenguinHarness and find self-improvement methods in Awesome RSI** — Open PenguinHarness to build a workbench, browse the English Awesome RSI research map for methods and benchmarks, or open the LlamaFactory and PenguinHarness source repositories. The QR code opens the PenguinHarness WeChat group.
