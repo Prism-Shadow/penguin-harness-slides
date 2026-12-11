@@ -26,13 +26,13 @@ COPY = {
         "library": "Presentation library", "nav": "Slides", "release": "Released", "count": "{n} slides",
         "talks": "{n} talks", "unknown": "Date unconfirmed", "switch": "Language", "outline": "Slide outline",
         "jump": "Jump to slide", "download": "Download PPTX", "edit": "Edit outline", "skip": "Skip to content",
-        "theme": "Appearance", "back": "All presentations", "open": "Open outline",
+        "theme": "Appearance", "back": "All presentations", "sections": "Sections", "brand_edition": "Brand edition",
     },
     "zh": {
         "library": "演讲资料库", "nav": "演讲", "release": "发布", "count": "{n} 页",
         "talks": "{n} 场演讲", "unknown": "日期待定", "switch": "语言", "outline": "逐页大纲",
         "jump": "跳到指定页", "download": "下载 PPTX", "edit": "编辑大纲", "skip": "跳到正文",
-        "theme": "切换外观", "back": "全部演讲", "open": "查看大纲",
+        "theme": "切换外观", "back": "全部演讲", "sections": "章节导航", "brand_edition": "品牌版",
     },
 }
 
@@ -228,11 +228,11 @@ def index_content(decks, lang, route):
         href = relative(page, page_path(lang, deck))
         rows.append(f'''
 <li><a class="catalog-entry" href="{href}">
+<span class="entry-date">{date_html(deck, lang)} {date_note(deck, lang)}</span>
 {cover(deck, page)}
-<div class="entry-info"><p class="event">{escape(deck.event[lang])}</p>
-<h2>{escape(deck.title[lang])}</h2>
-<p class="entry-meta"><span class="date">{date_html(deck, lang)} {date_note(deck, lang)}</span>
-<span class="divider">·</span> {copy['count'].format(n=deck.count)}</p></div>
+<div class="entry-info"><h2>{escape(deck.title[lang])}</h2>
+<p class="entry-meta"><span>{escape(deck.event[lang])}</span>
+<span aria-hidden="true">·</span> {copy['count'].format(n=deck.count)}</p></div>
 <span class="entry-arrow" aria-hidden="true">→</span></a></li>''')
     return f'''
 <main id="main" class="shell index" tabindex="-1"><div class="catalog-heading">
@@ -261,10 +261,19 @@ def outline_content(deck, lang, repository, route):
     copy = COPY[lang]
     page = page_path(route, deck)
     sections = [render_group(group, lang, f"section-{i}") for i, group in enumerate(deck.groups, 1)]
+    section_links = "".join(
+        f'<li><a href="#section-{i}">{escape(group["title"][lang])}</a></li>'
+        for i, group in enumerate(deck.groups, 1)
+    )
     downloads = []
     for i, path in enumerate(deck.editions):
         url = f"https://raw.githubusercontent.com/{repository}/main/decks/{deck.key}/{quote(path)}"
-        label = copy["download"] if i == 0 else escape(Path(path).name)
+        if i == 0:
+            label = copy["download"]
+        elif Path(path).stem == "PenguinHarness-edition":
+            label = copy["brand_edition"] + " PPTX"
+        else:
+            label = escape(Path(path).stem.replace("-", " ")) + " PPTX"
         downloads.append(f'<a class="download" href="{url}" title="{escape(Path(path).name)}">'
                          f'<span aria-hidden="true">↓</span> {label}</a>')
     edit = ""
@@ -283,7 +292,9 @@ def outline_content(deck, lang, repository, route):
 <label for="jump-page">{copy["jump"]}</label>
 <input id="jump-page" class="jump" type="number" inputmode="numeric" min="1" max="{deck.count}" placeholder="1–{deck.count}" required>
 <button type="submit" aria-label="{copy["jump"]}">→</button></form></div>
-<ul class="outline">{"".join(sections)}</ul></main>'''
+<div class="reader"><ul class="outline">{"".join(sections)}</ul>
+<nav class="section-nav" aria-label="{copy['sections']}"><p>{copy['sections']}</p>
+<ul>{section_links}</ul></nav></div></main>'''
 
 
 def html_page(route, deck, content):

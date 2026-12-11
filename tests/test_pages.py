@@ -107,6 +107,8 @@ class PagesTests(unittest.TestCase):
         self.assertIn('href="../../../decks/conference-talk/index.html"', en)
         self.assertIn('<strong class="group-heading">Opening</strong><ul id="items-section-1">', en)
         self.assertIn('<li class="slide" id="slide-1">', en)
+        self.assertIn('<nav class="section-nav" aria-label="Sections">', en)
+        self.assertIn('<a href="#section-1">Opening</a>', en)
         self.assertNotIn("<details", en)
         self.assertIn('hreflang="zh-CN" href="../../../zh/decks/conference-talk/index.html"', en)
         neutral = (self.out / "decks/conference-talk/index.html").read_text()
