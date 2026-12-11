@@ -19,11 +19,14 @@ jobs:
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
       GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: refs/tags/${{ inputs.tag || github.ref_name }}
-          persist-credentials: false
+      - name: Fetch the tagged source archive
+        run: |
+          [[ "$TAG" =~ ^deck/[a-z0-9-]+/v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          ref=$(python3 -c 'import os, urllib.parse; print(urllib.parse.quote(os.environ["TAG"], safe=""))')
+          gh api "repos/$GH_REPO/tarball/$ref" > "$RUNNER_TEMP/source.tar.gz"
+          tar -xzf "$RUNNER_TEMP/source.tar.gz" --strip-components=1
       - name: Resolve the tagged presentation
         run: |
           echo "DECK=$(python3 scripts/catalog.py resolve-tag "$TAG")" >> "$GITHUB_ENV"
