@@ -48,6 +48,16 @@ Write the outline as a single Markdown bullet list. Start with the talk title. P
 
 For editions with `match_outline_titles` in `deck.json`, edit the corresponding native PowerPoint title and the outline title together. The Ascend edition uses its Chinese outline. The validator reports the first mismatched slide number and both titles.
 
+The catalog groups introductions and conference talks. It shows top-level chapters and page ranges, with expandable slide links. Search includes slide summaries. The summary switch opens the chapters and links directly to the notes view. Reader preferences are stored locally. Explicit outline and notes URLs always select their own view.
+
+To feature a reusable image, save a public PNG under `scripts/site_assets/gallery/` and add a `gallery` list to the source deck’s `outline.json`. Each entry names the image, the slide it came from and a bilingual caption. For example,
+
+```json
+{"image": "exchange.png", "slide": 2, "title": {"zh": "碎杯换货", "en": "A broken mug"}}
+```
+
+When a slide changes, update its image and page number together. The builder checks the page, filename and captions and copies only registered images. The gallery links each image to its localized notes. A gallery image from slide 1 doubles as the catalog illustration, so use standalone artwork without title text. Use the arrow keys to browse images in the full-size preview.
+
 The catalog lists the date, event and talk title. Download links follow the validated PPTX paths in `deck.json`, with the first edition shown as the primary download.
 
 The root catalog and unprefixed deck URLs select a language using the reader’s saved choice or browser language. Share URLs beginning with `/zh/` or `/en/` for a specific language. Append `#slide-2` to link to page two.

@@ -1,0 +1,32 @@
+- PenguinHarness: A shared foundation for self-improving agent applications
+  - A replacement request
+    - **01. PenguinHarness: A shared foundation for self-improving agent applications** — Follow one support ticket from policy interpretation to execution and evaluation.
+    - **02. Who handles the exchange once the model explains the policy?** — A customer receives a broken mug. The agent must find the order, check the photo and submit the claim.
+    - **03. Applications share one execution and evaluation loop** — Skills encode business rules. Workbenches show the outcome, and evaluators use traces to find missing steps.
+  - Running training through LlamaFactory
+    - **04. One training interface supports over 500 models** — Data processing and model loading feed a stage-specific trainer. Configuration selects the optimizer and distributed backend.
+    - **05. 2-bit QLoRA brings the memory estimate for a 30B model to 16 GB** — Freeze the quantized base and train adapters. Estimated memory is 64 GB for 16-bit LoRA, 24 GB for 4-bit QLoRA and 16 GB for 2-bit QLoRA.
+    - **06. An agent runs four LoRA steps and saves the adapter** — A CPU smoke test uses a tiny random Qwen2.5 model, 16 training examples and four validation examples. Validation loss is 11.9608.
+  - Connecting different workflows
+    - **07. Engineers review diffs and support staff triage tickets** — Developers stage changes and run tests. Support staff assign priority and ownership. Both can use the same model.
+    - **08. The next session loads the edited skill** — AGENTS.md, YAML and SKILL.md hold behavior rules. The ReAct loop calls models through MMSP and runs permitted tools in the environment.
+    - **09. Seven built-in tools extend into business systems through skills and MCP** — A renewal skill defines when to read mail and notify a team. MCP connectors expose the external services.
+  - Evaluating agent changes
+    - **10. Why did a receipt rule block a duplicate-charge refund?** — A missing receipt calls for more evidence. A verified duplicate charge follows a different process.
+    - **11. Parallel evaluators return traces to the optimizer** — Evaluators score both cases and return traces. The optimizer revises the skill and reruns the same cases.
+    - **12. Two acceptance checks for a revised refund rule** — The proposed rule checks billing records first. A verified duplicate charge proceeds, while an ordinary claim without proof requests a receipt.
+    - **13. PenguinHarness with DeepSeek solves 10 of 15 data tasks** — The stacks solve 10, 8 and 8 tasks for $0.55, $38.48 and $19.41 in total. Both model and harness vary.
+  - Shipping workbenches
+    - **14. Moving a text box and reading loss curves need different controls** — The Presenton canvas exposes selection handles. A training workbench displays training and validation loss together.
+    - **15. Hot reload keeps the working version if a build fails** — WorkbenchService queues builds by instance. Validated modules replace the affected application, and events refresh the browser.
+    - **16. Install a slide editor and a training workbench** — Open the slide canvas or start a LlamaFactory job from the installed workbenches.
+  - AutoResearch trains a small router
+    - **17. Which questions can go to hy4-flash?** — Qwen3.5-0.8B scores addition at 0.159 and counting at 0.268. Scores above 0.192 go to hy4.
+    - **18. PenguinHarness calls LlamaFactory on one GPU** — DeepSeek V4.1 Flash drives an agent that trains Qwen3.5-0.8B in a pinned container and reads the metrics.
+    - **19. Three flash attempts give each question a difficulty label** — The answer is 47. Responses of 47, 37 and 37 give two errors in three trials and a label of 0.67.
+    - **20. Halving the learning rate lifts validation AUC from 0.703 to 0.736** — Compare three rates with 800 training questions, binary labels, rank-64 LoRA and three epochs fixed.
+    - **21. A separate rank-16 run selects step 125** — The reference run trains for 150 steps at 1e−4. Best validation AUC is 0.688. This run supplies the test costs.
+    - **22. Answering costs fall 17.4% with five fewer correct answers** — Always using hy4 costs ¥14.76 for 217 correct answers. Routing 88 questions to flash costs ¥12.20 overall for 212 correct.
+    - **23. Training takes 4 min 14 s and labeling uses nearly 10M tokens** — Training uses one 32 GB GPU. Labeling consumes 9,987,652 tokens in 6,000 calls. A separate workbench search takes 14 minutes.
+  - Getting started
+    - **24. Start with one skill and a set of regression cases** — Connect one business action in PenguinHarness, explore methods in Awesome RSI and compare the traces before and after each edit.
