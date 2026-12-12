@@ -1,0 +1,35 @@
+{
+  "source": "https://github.com/Prism-Shadow/penguin-harness-llm-dev/blob/bb0bb92fc061e81d1dac98d77bf16aaa70c373fb/router-lab/results/",
+  "predictions/s-lora16/selection.json": {
+    "kept": {
+      "step": 125,
+      "val_auc": 0.6975,
+      "eval_loss": 0.16395147144794464
+    }
+  },
+  "metrics/s-lora16.test.json": {
+    "n": 300,
+    "threshold": 0.192046,
+    "policies": {
+      "all_strong": {
+        "accuracy": 0.7233,
+        "cost_cny": 14.757425
+      },
+      "routed": {
+        "accuracy": 0.7067,
+        "cost_cny": 12.196948,
+        "strong_share": 0.7067
+      }
+    },
+    "tuning": {
+      "on": "val",
+      "n": 200,
+      "max_acc_drop": 0.01,
+      "val_all_strong_accuracy": 0.86,
+      "chosen": {
+        "threshold": 0.192046,
+        "accuracy": 0.85
+      }
+    }
+  }
+}

@@ -45,17 +45,30 @@ def inspect_pptx(file):
         return (int(size.get("cx")), int(size.get("cy")))
 
 
+def internal_targets(package, part, kind):
+    """Resolve internal relationships relative to their owning OOXML part."""
+    base, name = posixpath.split(part)
+    rels = ET.fromstring(package.read(posixpath.join(base, "_rels", name + ".rels")))
+    return {
+        rel.get("Id"): posixpath.normpath(posixpath.join("/", base, rel.get("Target"))).lstrip("/")
+        for rel in rels if rel.get("Type", "").endswith("/" + kind)
+        and rel.get("TargetMode") != "External" and rel.get("Target")
+    }
+
+
+def slide_parts(package):
+    manifest = ET.fromstring(package.read("ppt/presentation.xml"))
+    targets = internal_targets(package, "ppt/presentation.xml", "slide")
+    for page, slide_id in enumerate(manifest.findall(f"{PPT}sldIdLst/{PPT}sldId"), 1):
+        part = targets.get(slide_id.get(f"{REL}id"))
+        if not part:
+            raise ValueError(f"{package.filename}, slide {page}: missing slide relationship")
+        yield part
+
+
 def presentation_titles(source):
     with ZipFile(source) as package:
-        manifest = ET.fromstring(package.read("ppt/presentation.xml"))
-        rels = ET.fromstring(package.read("ppt/_rels/presentation.xml.rels"))
-        targets = {rel.get("Id"): rel.get("Target") for rel in rels
-                   if rel.get("Type", "").endswith("/slide") and rel.get("TargetMode") != "External"}
-        for page, slide_id in enumerate(manifest.findall(f"{PPT}sldIdLst/{PPT}sldId"), 1):
-            target = targets.get(slide_id.get(f"{REL}id"))
-            if not target:
-                raise ValueError(f"{source.name}, slide {page}: missing slide relationship")
-            part = posixpath.normpath(posixpath.join("/ppt", target)).lstrip("/")
+        for page, part in enumerate(slide_parts(package), 1):
             slide = ET.fromstring(package.read(part))
             titles = []
             for shape in slide.iter(f"{PPT}sp"):
