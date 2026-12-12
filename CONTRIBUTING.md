@@ -1,6 +1,6 @@
 # Adding or releasing a deck
 
-For technical talks, the [technical-talk-story skill](.agents/skills/technical-talk-story/SKILL.md) shows how to connect a concrete problem, the software architecture and an observed result.
+For technical talks, use the [technical-talk-story skill](.agents/skills/technical-talk-story/SKILL.md) to connect a concrete problem, the software architecture and an observed result. Its [conference examples](.agents/skills/technical-talk-story/references/conference-patterns.md) cover narrative, wording and diagram choices. The [review guide](.agents/skills/technical-talk-story/references/review.md) explains which checks need a rendered presentation. See the [PenguinHarness review](decks/penguinharness/docs/talk-review.zh.md) and [regression tests](tests/test_technical_talk.py) for a worked example.
 
 1. Upload the original reusable PowerPoint to `templates/<template-id>/`. Keep the template separate from the completed presentation.
 2. Create `decks/<deck-id>/` for the talk or customer audience. A deck ID uses lowercase letters, digits and hyphens. Create the finished slide edition in PowerPoint from its master and save the editable file in that directory. For several templates, author one edition per template. Keep all typography, diagrams, citations and presenter notes in the editable file.
@@ -18,6 +18,7 @@ For technical talks, the [technical-talk-story skill](.agents/skills/technical-t
 
 ```sh
 python3 scripts/catalog.py check
+python3 -m unittest discover -s tests
 python3 scripts/catalog.py build example-talk --out dist/example-preview
 # Include PDFs when LibreOffice Impress is installed
 python3 scripts/catalog.py build example-talk --pdf --out dist/example-with-pdf
