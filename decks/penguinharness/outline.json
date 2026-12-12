@@ -1,0 +1,110 @@
+{
+  "date": "2026-12-11",
+  "date_type": "release",
+  "event": {
+    "zh": "通用技术分享",
+    "en": "Technical introduction"
+  },
+  "sources": {
+    "zh": "docs/slide-outline.md",
+    "en": "docs/slide-outline.en.md"
+  },
+  "gallery": [
+    {
+      "image": "penguin.png",
+      "slide": 1,
+      "title": {
+        "zh": "企鹅助手",
+        "en": "Penguin assistant"
+      }
+    },
+    {
+      "image": "exchange.png",
+      "slide": 2,
+      "title": {
+        "zh": "碎杯换货",
+        "en": "A broken mug"
+      }
+    },
+    {
+      "image": "loop.png",
+      "slide": 3,
+      "title": {
+        "zh": "Agent 执行与评估流程",
+        "en": "Agent execution and evaluation"
+      }
+    },
+    {
+      "image": "qlora.png",
+      "slide": 5,
+      "title": {
+        "zh": "量化与显存",
+        "en": "Quantization and memory"
+      }
+    },
+    {
+      "image": "diff.png",
+      "slide": 7,
+      "title": {
+        "zh": "代码审查",
+        "en": "Code review"
+      }
+    },
+    {
+      "image": "tickets.png",
+      "slide": 7,
+      "title": {
+        "zh": "客服工单队列",
+        "en": "Ticket queue"
+      }
+    },
+    {
+      "image": "refund.png",
+      "slide": 10,
+      "title": {
+        "zh": "退款规则回归",
+        "en": "Refund regression"
+      }
+    },
+    {
+      "image": "evaluation.png",
+      "slide": 11,
+      "title": {
+        "zh": "并行复测",
+        "en": "Parallel evaluation"
+      }
+    },
+    {
+      "image": "benchmark.png",
+      "slide": 13,
+      "title": {
+        "zh": "数据分析任务对比",
+        "en": "Data analysis benchmark"
+      }
+    },
+    {
+      "image": "trainer.png",
+      "slide": 16,
+      "title": {
+        "zh": "训练工作台",
+        "en": "Training workbench"
+      }
+    },
+    {
+      "image": "router.png",
+      "slide": 17,
+      "title": {
+        "zh": "小模型路由",
+        "en": "Model selection"
+      }
+    },
+    {
+      "image": "routing.png",
+      "slide": 22,
+      "title": {
+        "zh": "模型路由开销",
+        "en": "Routing costs"
+      }
+    }
+  ]
+}

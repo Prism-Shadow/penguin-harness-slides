@@ -124,6 +124,51 @@ class PagesTests(unittest.TestCase):
         zh = (self.out / "zh/decks/conference-talk/index.html").read_text()
         self.assertIn("https://github.com/example/slides/edit/main/decks/conference-talk/docs/outline.md", zh)
 
+    def test_catalog_exposes_framework_and_localized_slide_destinations(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            pages.build(self.root, self.out)
+        for lang, section in (("zh", "开场"), ("en", "Opening")):
+            html = (self.out / lang / "index.html").read_text()
+            self.assertIn(f"<summary><b>01</b>{section}</summary>", html)
+            self.assertIn('href="decks/conference-talk/index.html#slide-1"', html)
+            self.assertIn('data-notes="decks/conference-talk/notes/index.html#slide-1"', html)
+            self.assertIn('aria-pressed="false"', html)
+            self.assertNotIn('href="#gallery"', html)
+        self.assertIn("A &lt;script&gt; tag.", html)
+
+    def test_gallery_is_localized_and_links_to_a_valid_source_page(self):
+        data = json.loads(self.outline.read_text())
+        item = {"image": "exchange.png", "slide": 2, "title": {"zh": "原图", "en": "A & B"}}
+        data["gallery"] = [item]
+        self.outline.write_text(json.dumps(data))
+        with contextlib.redirect_stdout(io.StringIO()):
+            pages.build(self.root, self.out)
+        self.assertEqual([path.name for path in (self.out / "assets/gallery").iterdir()], ["exchange.png"])
+        for lang, title in (("zh", "原图"), ("en", "A &amp; B")):
+            html = (self.out / lang / "index.html").read_text()
+            self.assertIn(f'alt="{title}"', html)
+            self.assertIn('href="decks/conference-talk/notes/index.html#slide-2"', html)
+            self.assertIn('href="../assets/gallery/exchange.png" download', html)
+        for override in ({"slide": 0}, {"slide": 3}, {"slide": True}, {"image": "../penguinharness.png"},
+                         {"image": "missing.png"}, {"title": {"zh": "缺少英文"}}):
+            data["gallery"] = [{**item, **override}]
+            self.outline.write_text(json.dumps(data))
+            with self.subTest(override=override), self.assertRaises(ValueError):
+                pages.read_deck(self.folder)
+
+    def test_cover_illustration_keeps_copy_and_primary_download(self):
+        data = json.loads(self.outline.read_text())
+        data["gallery"] = [{"image": "penguin.png", "slide": 1, "title": {"zh": "企鹅", "en": "Penguin"}}]
+        self.outline.write_text(json.dumps(data))
+        with contextlib.redirect_stdout(io.StringIO()):
+            pages.build(self.root, self.out, "example/slides")
+        html = (self.out / "en/index.html").read_text()
+        self.assertIn('class="cover-art" src="../assets/gallery/penguin.png"', html)
+        self.assertIn('data-copy="title-conference-talk"', html)
+        self.assertIn("https://raw.githubusercontent.com/example/slides/main/decks/conference-talk/conference.pptx", html)
+        self.assertNotIn("branded.pptx", html)
+        self.assertIn('aria-label="Next image"', html)
+
     def test_copy_and_edit_target_each_localized_markdown_title(self):
         self.en.write_text("\n" + self.english.replace("    - Case study", "\n    - Case study"))
         with contextlib.redirect_stdout(io.StringIO()):

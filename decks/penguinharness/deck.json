@@ -1,0 +1,10 @@
+{
+  "title": "PenguinHarness: Agent 应用的统一自进化底座",
+  "editions": [
+    {
+      "file": "PenguinHarness.pptx",
+      "template": "penguinharness/default.pptx",
+      "match_outline_titles": "zh"
+    }
+  ]
+}
