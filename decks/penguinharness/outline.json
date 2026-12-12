@@ -20,7 +20,7 @@
     },
     {
       "image": "exchange.png",
-      "slide": 2,
+      "slide": 4,
       "title": {
         "zh": "碎杯换货",
         "en": "A broken mug"
@@ -28,7 +28,7 @@
     },
     {
       "image": "loop.png",
-      "slide": 3,
+      "slide": 5,
       "title": {
         "zh": "Agent 执行与评估流程",
         "en": "Agent execution and evaluation"
@@ -36,7 +36,7 @@
     },
     {
       "image": "qlora.png",
-      "slide": 5,
+      "slide": 9,
       "title": {
         "zh": "量化与显存",
         "en": "Quantization and memory"
@@ -44,7 +44,7 @@
     },
     {
       "image": "diff.png",
-      "slide": 7,
+      "slide": 12,
       "title": {
         "zh": "代码审查",
         "en": "Code review"
@@ -52,7 +52,7 @@
     },
     {
       "image": "tickets.png",
-      "slide": 7,
+      "slide": 12,
       "title": {
         "zh": "客服工单队列",
         "en": "Ticket queue"
@@ -60,7 +60,7 @@
     },
     {
       "image": "refund.png",
-      "slide": 10,
+      "slide": 15,
       "title": {
         "zh": "退款规则回归",
         "en": "Refund regression"
@@ -68,7 +68,7 @@
     },
     {
       "image": "evaluation.png",
-      "slide": 11,
+      "slide": 16,
       "title": {
         "zh": "并行复测",
         "en": "Parallel evaluation"
@@ -76,7 +76,7 @@
     },
     {
       "image": "benchmark.png",
-      "slide": 13,
+      "slide": 18,
       "title": {
         "zh": "数据分析任务对比",
         "en": "Data analysis benchmark"
@@ -84,7 +84,7 @@
     },
     {
       "image": "trainer.png",
-      "slide": 16,
+      "slide": 21,
       "title": {
         "zh": "训练工作台",
         "en": "Training workbench"
@@ -92,7 +92,7 @@
     },
     {
       "image": "router.png",
-      "slide": 17,
+      "slide": 23,
       "title": {
         "zh": "小模型路由",
         "en": "Model selection"
@@ -100,7 +100,7 @@
     },
     {
       "image": "routing.png",
-      "slide": 22,
+      "slide": 28,
       "title": {
         "zh": "模型路由开销",
         "en": "Routing costs"
