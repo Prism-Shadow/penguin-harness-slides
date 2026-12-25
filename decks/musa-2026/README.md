@@ -2,7 +2,7 @@
 
 MUSA 开发者大会 2026 · 郑耀威 · 中文技术演讲，共 36 页。
 
-[下载演讲稿与 PDF](https://github.com/Prism-Shadow/penguin-harness-slides/releases/tag/deck/musa-2026/v0.1.0)
+[下载演讲稿与 PDF](https://github.com/Prism-Shadow/penguin-harness-slides/releases/tag/deck/musa-2026/v0.1.1)
 
 | 页码 | 内容 |
 | --- | --- |
