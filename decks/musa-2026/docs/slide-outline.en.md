@@ -1,0 +1,42 @@
+- Autonomous Agent Training with LlamaFactory and RSI
+  - What to tune
+    - **01. MUSA Developer Conference 2026** — A technical talk in Chinese at the Moore Threads developer conference.
+    - **02. Autonomous agent training with LlamaFactory and RSI** — Yaowei Zheng shows how an agent launches training jobs, compares results and plans its next experiment.
+    - **03. Good open source software solves a real problem** — Developers need repeatable training runs. Agents need results they can read and compare.
+    - **04. A wrong decision and a missed action have different causes** — A model can misread an exchange policy. An agent can approve an exchange but fail to submit it.
+    - **05. Model tuning changes decisions. Harness tuning changes workflows.** — Adjust weights or adapters for prediction errors. Revise instructions and tool calls for execution errors.
+  - Training models with LlamaFactory
+    - **06. What does an agent need to train a model?** — An agent needs compatible software and hardware, enough memory and a reliable way to start a run.
+    - **07. Each new hardware target multiplies the training combinations** — Three model families, three algorithms and three hardware platforms yield 27 possible combinations. The highlighted path uses Qwen and supervised fine-tuning on a Moore Threads GPU.
+    - **08. Modular training components support over 500 models** — The trainer brings together the data pipeline, model loader, optimizer and distributed backend.
+    - **09. Moore Threads validated three models on the MTT S5000** — Training Suite v2.2.0 covers SFT, DPO, QLoRA, packing and Ulysses sequence parallelism for the three listed models.
+    - **10. An 8B model needs about 128 GB for training state alone** — Mixed-precision AdamW uses about 16 bytes per parameter before sharding, offloading or accounting for activations.
+    - **11. QLoRA and fused kernels reduce memory use** — QLoRA freezes the quantized base model. FlashAttention and fused cross entropy reduce temporary storage for long sequences.
+    - **12. The 30B memory estimate falls from 64 GB to 16 GB** — The hardware guide compares 16-bit LoRA with 2-bit QLoRA. Sequence length and batch size also affect usage.
+    - **13. Configuration errors can stop a run before it starts** — Check the driver, dataset fields and adapter targets before launching training.
+    - **14. One Docker image serves both developers and agents** — Developers use LlamaBoard. Agents launch jobs and inspect logs through the command line.
+    - **15. A natural language request starts a run and saves an adapter** — A four-step CPU test checked the entire workflow from instructions to saved files and validation results.
+    - **16. The community merged Qwen4 support in one week** — The pull request opened on December 4 and landed in the main branch on December 11.
+  - Improving agent workflows with PenguinHarness
+    - **17. How can an agent keep improving?** — Three challenges are integrating business rules, evaluating changes and delivering independent workbenches.
+    - **18. Hard-coded rules make workflow changes expensive** — Teams have to update workflow nodes, permissions and error handling whenever a business rule changes.
+    - **19. File-based rules make changes visible** — The agent and developer can inspect the same files and review exactly what changed in the contract policy.
+    - **20. The same harness supports contract reviews and renewal reminders** — The agent reuses saved preferences for reviews and connects Gmail to Slack for reminders.
+    - **21. A new rule can break a previously correct decision** — Requiring a receipt can block a valid refund for a confirmed duplicate charge. Retest both cases.
+    - **22. Multiple agents run the recursive self-improvement loop** — An optimizer revises the workflow after a failure. Evaluators rerun the tasks and report scores and costs.
+    - **23. Average development scores rose from 84 to 100** — The procurement task improved from 57 to 100. Separate tests are needed to measure generalization.
+    - **24. Workbench plugins can register conflicting tool names** — A slide editor and a training workbench may both try to register an export tool in the same scope.
+    - **25. Workbench isolation and hot module replacement** — The runtime rebuilds only the affected application and activates it after validation. Other training jobs keep running.
+    - **26. Users can install a slide editor or a training workbench** — Users can edit slides in the conversation or submit a fine-tuning request through the training workbench.
+    - **27. Both open source communities grew** — On December 11, 2026, LlamaFactory had 76,501 GitHub stars and PenguinHarness had 3,782.
+  - Training and evaluating a model router
+    - **28. A small model routes harder questions to a stronger model** — The router estimates the risk of an incorrect answer from the cheaper model and compares it with a threshold.
+    - **29. PenguinHarness trains a router through LlamaFactory** — The agent sets up the environment, writes a configuration, launches training and checks validation results.
+    - **30. Repeated answers provide training labels** — The error rate across three attempts measures difficulty. The experiment uses 800 training, 200 validation and 300 test questions.
+    - **31. Halving the learning rate raised validation AUC from 0.703 to 0.736** — The agent compared three learning rates while holding the other settings constant. AUC measures how well the router ranks risky questions.
+    - **32. The agent selected the checkpoint at step 125** — In a separate reference run, the agent compared six checkpoints and fixed the routing threshold before testing.
+    - **33. Routing cut answer costs by 17.4% with five fewer correct answers** — On 300 test questions, spending fell from CNY 14.76 to CNY 12.20. Correct answers fell from 217 to 212, exceeding the allowed accuracy loss.
+    - **34. Training took 4 minutes 14 seconds and labeling used about 10 million tokens** — Deployment economics depend on whether savings cover labeling, training and the router’s own inference costs.
+  - Open source resources
+    - **35. Start with a task you can evaluate repeatedly** — The project repositories, experiment report and community links provide a starting point for reproducing the workflow.
+    - **36. Thanks and discussion** — Questions about training, evaluation and reproducibility are welcome.

@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-25",
+  "date_type": "release",
+  "event": {
+    "zh": "摩尔线程 MUSA 开发者大会 2026",
+    "en": "Moore Threads MUSA Developer Conference 2026"
+  },
+  "title": {
+    "zh": "LlamaFactory驱动RSI智能体自主训练",
+    "en": "Autonomous Agent Training with LlamaFactory and RSI"
+  },
+  "sources": {
+    "zh": "docs/slide-outline.md",
+    "en": "docs/slide-outline.en.md"
+  }
+}
