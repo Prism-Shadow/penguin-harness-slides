@@ -27,7 +27,7 @@ python3 scripts/catalog.py build example-talk --pdf --out dist/example-with-pdf
 
 Keep each presentation in its own deck directory and increment only its own version. Update the deck's RELEASE.md and catalog entry before merging. Include only the intended deck, its template and the supporting files in the reviewed change.
 
-1. Merge the reviewed change into `main` via a pull request or a normal fast-forward push. Verify the checks on the merged revision.
+1. Open a pull request against `main`. Wait for the required checks, merge it and verify the merged revision.
 2. Fetch the remote branch and inspect the exact commit you intend to release. For a squash merge, use the resulting commit on `main`.
 3. Tag that commit and push the deck tag. Pushing a tag alone does not update the default branch.
 
