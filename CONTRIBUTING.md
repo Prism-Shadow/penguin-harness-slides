@@ -23,12 +23,31 @@ python3 scripts/catalog.py build example-talk --out dist/example-preview
 python3 scripts/catalog.py build example-talk --pdf --out dist/example-with-pdf
 ```
 
-Publish the reviewed commit with a tag unique to the deck. Update RELEASE.md before tagging. After a change to one talk, increment that talk's version only.
+## Publish a deck from main
+
+Keep each presentation in its own deck directory and increment only its own version. Update the deck's RELEASE.md and catalog entry before merging. Include only the intended deck, its template and the supporting files in the reviewed change.
+
+1. Open a pull request against `main`. Wait for the required checks, merge it and verify the merged revision.
+2. Fetch the remote branch and inspect the exact commit you intend to release. For a squash merge, use the resulting commit on `main`.
+3. Tag that commit and push the deck tag. Pushing a tag alone does not update the default branch.
 
 ```sh
-git tag deck/example-talk/v0.1.0
-git push origin deck/example-talk/v0.1.0
+git fetch origin main
+revision=$(git rev-parse origin/main)
+git show --stat "$revision"
+# Confirm that this is the reviewed revision before tagging.
+tag=deck/example-talk/v0.1.0
+git tag "$tag" "$revision" && git push origin "refs/tags/$tag"
 ```
+
+Before reporting success, verify that the GitHub Release is published and its files match the reviewed build. Check that the remote branch contains the tagged revision, even if other changes have landed since publication.
+
+```sh
+git fetch origin main --tags
+git merge-base --is-ancestor "$tag^{commit}" origin/main
+```
+
+If a release was tagged first, integrate the missing commits into `main` and verify the files there. Preserve the published tag and any unrelated working changes.
 
 The release workflow checks out that tag, builds the named deck and publishes the PPTX, PDF, original template files and SHA256SUMS. A manual workflow run can retry the same tag. A published release stays fixed. Use a new patch tag to ship a correction. CI validates manifests on pull requests and main.
 

@@ -1,0 +1,6 @@
+{
+  "title": "LlamaFactory驱动RSI智能体自主训练",
+  "editions": [
+    {"file": "LlamaFactory-RSI-MUSA-2026.pptx", "template": "musa-2026/speaker-16x9.pptx"}
+  ]
+}
