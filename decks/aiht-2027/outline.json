@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-29",
+  "date_type": "release",
+  "event": {"zh": "魔搭 AI 公开赛 2027 · 赛题解读", "en": "ModelScope AI Hackathon Tour 2027"},
+  "title": {"zh": "工程推理与投研智能体的递归自我改进", "en": "Recursive Self-Improvement for Engineering Reasoning and Equity Research Agents"},
+  "sources": {"zh": "docs/slide-outline.md", "en": "docs/slide-outline.en.md"}
+}

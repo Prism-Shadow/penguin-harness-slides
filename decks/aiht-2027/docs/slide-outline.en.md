@@ -1,0 +1,27 @@
+- Recursive Self-Improvement for Engineering Reasoning and Equity Research Agents
+  - Introduction
+    - **01. Recursive Self-Improvement for Engineering Reasoning and Equity Research Agents** — Yaowei Zheng introduces challenges 4.1 and 4.2 at the ModelScope AI Hackathon Tour 2027.
+    - **02. Testing whether an improvement transfers** — Compare the original and updated agents on the same new tasks.
+  - Challenge 4.1 · Engineering reasoning
+    - **03. Building an engineering reasoning benchmark and testing RSI** — The initial plan covers 24 tasks in eight areas of physics and three rounds of updates.
+    - **04. Doubling the speed quadruples the braking distance** — Compare three initial speeds at the same constant deceleration.
+    - **05. Step-by-step checks locate reasoning errors** — FrontierScience and CritPt illustrate scoring rubrics and executable checks.
+    - **06. Keeping source papers and answers out of the model’s view** — Separate the problem statement, references, hints and grading materials.
+    - **07. Reusing the old stopping time halves the calculated distance** — Compare two seconds with four seconds to identify the faulty step.
+    - **08. Teaching the agent to recompute stopping time** — Vary speed and braking force in separate tests to check whether the correction holds.
+    - **09. First-pass success on new problems** — Track unassisted success alongside process scores, cost and failures.
+    - **10. An independently reproducible benchmark** — Submit the tasks, grader, version history, report and demonstration.
+    - **11. Engineering reasoning Q&A** — Discuss paper selection, equivalent derivations and access to references.
+  - Challenge 4.2 · Equity research agents
+    - **12. Equity research agents and cross-period evaluation** — Reconstruct the information available at each forecast and evaluate updates in later periods.
+    - **13. Two new cafés and an 8% rise in total sales** — An afternoon forecast cannot use a store breakdown published that evening.
+    - **14. Recording forecasts before outcomes are known** — Compare the evaluation methods and public artifacts of ForecastBench and StockBench.
+    - **15. New cafés added 120,000 yuan while existing cafés lost 40,000 in sales** — Separating store groups reveals a decline in sales at existing cafés.
+    - **16. Sales figures and stock forecasts resolve at different times** — Use only outcomes that were already available when updating the agent.
+    - **17. A wrong direction call can coexist with a perfect ranking** — The agent got two directions right and ranked all three companies correctly.
+    - **18. A 5% gain with a 20% maximum drawdown** — The simulated account fell from 110 to 88 before recovering to 105.
+    - **19. Separating the effects of methods and memory** — Compare skill updates, stored experience and outcome feedback.
+    - **20. A replayable research agent and backtest** — Submit data snapshots, scoring code, attribution checks and version logs.
+  - Submission and Q&A
+    - **21. Publishing on ModelScope and GitHub** — Review the timeline, reciprocal links and data licensing requirements.
+    - **22. Equity research Q&A** — Discuss data rights, frozen tests and risk metrics.
