@@ -17,6 +17,7 @@ from markdown_outline import read_markdown
 
 ROOT = Path(__file__).resolve().parents[1]
 DECKS = ROOT / "decks"
+ARCHIVED = json.loads((ROOT / "archives.json").read_text(encoding="utf-8"))
 TEMPLATES = ROOT / "templates"
 ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 VERSION = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
@@ -24,6 +25,24 @@ TAG = re.compile(rf"deck/({ID.pattern})/v({VERSION})")
 PPT = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
 DRAWING = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 REL = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+
+
+def check_archive(folder):
+    """Check the complete talk, including notes, evidence and all template editions."""
+    expected = ARCHIVED.get(folder.name)
+    if expected is None:
+        return
+    if folder.is_symlink() or not folder.is_dir():
+        raise ValueError(f"Missing or redirected archive: {folder.name}")
+    actual = {}
+    for file in folder.rglob("*"):
+        if file.is_symlink():
+            raise ValueError(f"Unexpected symlink in archive: {file}")
+        if file.is_file() and file.name != ".DS_Store" and not file.name.startswith("~$"):
+            actual[file.relative_to(folder).as_posix()] = hashlib.sha256(file.read_bytes()).hexdigest()
+    changed = sorted(k for k in actual.keys() | expected.keys() if actual.get(k) != expected.get(k))
+    if changed:
+        raise ValueError(f"Archived talk {folder.name} is read-only. Create a new talk for changes to {changed}")
 
 
 def contained_file(parent, relative):
@@ -45,28 +64,56 @@ def inspect_pptx(file):
         return (int(size.get("cx")), int(size.get("cy")))
 
 
+def internal_targets(package, part, kind):
+    """Resolve internal relationships relative to their owning OOXML part."""
+    base, name = posixpath.split(part)
+    rels = ET.fromstring(package.read(posixpath.join(base, "_rels", name + ".rels")))
+    return {
+        rel.get("Id"): posixpath.normpath(posixpath.join("/", base, rel.get("Target"))).lstrip("/")
+        for rel in rels if rel.get("Type", "").endswith("/" + kind)
+        and rel.get("TargetMode") != "External" and rel.get("Target")
+    }
+
+
+def slide_parts(package):
+    manifest = ET.fromstring(package.read("ppt/presentation.xml"))
+    targets = internal_targets(package, "ppt/presentation.xml", "slide")
+    for page, slide_id in enumerate(manifest.findall(f"{PPT}sldIdLst/{PPT}sldId"), 1):
+        part = targets.get(slide_id.get(f"{REL}id"))
+        if not part:
+            raise ValueError(f"{package.filename}, slide {page}: missing slide relationship")
+        yield part
+
+
 def presentation_titles(source):
     with ZipFile(source) as package:
-        manifest = ET.fromstring(package.read("ppt/presentation.xml"))
-        rels = ET.fromstring(package.read("ppt/_rels/presentation.xml.rels"))
-        targets = {rel.get("Id"): rel.get("Target") for rel in rels
-                   if rel.get("Type", "").endswith("/slide") and rel.get("TargetMode") != "External"}
-        for page, slide_id in enumerate(manifest.findall(f"{PPT}sldIdLst/{PPT}sldId"), 1):
-            target = targets.get(slide_id.get(f"{REL}id"))
-            if not target:
-                raise ValueError(f"{source.name}, slide {page}: missing slide relationship")
-            part = posixpath.normpath(posixpath.join("/ppt", target)).lstrip("/")
+        for page, part in enumerate(slide_parts(package), 1):
             slide = ET.fromstring(package.read(part))
             titles = []
+            # The conference templates use custom text boxes and artwork-only bookends.
+            aiht = source.name == "AIHT2027-LlamaFactory-RSI.zh-CN.pptx"
+            musa = source.name == "LlamaFactory-RSI-MUSA-2026.pptx"
+            custom = []
             for shape in slide.iter(f"{PPT}sp"):
                 props = shape.find(f"{PPT}nvSpPr/{PPT}cNvPr")
                 ph = shape.find(f"{PPT}nvSpPr/{PPT}nvPr/{PPT}ph")
-                named = props is not None and props.get("name") == "Title"
+                name = props.get("name", "") if props is not None else ""
+                named = name == "Title" or (aiht and name == "AIHT-title")
+                if musa and page == 2 and name == "矩形 1":
+                    named = True
+                if aiht and name.startswith("NEW-"):
+                    custom.append("".join(shape.itertext()))
                 placeholder = ph is not None and ph.get("type") in {"title", "ctrTitle"}
                 if named or placeholder:
                     # Line/paragraph breaks are layout choices. Preserve all authored spaces.
                     titles.append("".join(node.text or "" for node in shape.findall(
                         f"{PPT}txBody/{DRAWING}p/*/{DRAWING}t")))
+            if not titles and custom:
+                # In the redrawn examples the first custom text box is the heading.
+                titles = custom[:1]
+            if musa and page in (1, 36) and not titles and not slide.findall(f".//{DRAWING}t"):
+                yield None
+                continue
             if len(titles) != 1:
                 raise ValueError(f"{source.name}, slide {page}: expected one native title, found {len(titles)}")
             yield titles[0]
@@ -80,7 +127,28 @@ def outline_leaves(nodes):
             yield from outline_leaves(node["children"])
 
 
+def check_title_baseline(label, expected, actual):
+    if len(actual) != len(expected):
+        raise ValueError(f"{label}: slide count changed ({len(expected)} to {len(actual)}). Confirm each new slide with the speaker.")
+    for number, (before, after) in enumerate(zip(expected, actual), 1):
+        digest = hashlib.sha256(after.encode("utf-8")).hexdigest() if after is not None else None
+        if before != digest:
+            raise ValueError(f"{label}, slide {number}: title changed, ask the speaker for the exact wording")
+
+
 def check_title_source(folder, edition):
+    # Keep older outline captions and actual slide titles independent when they differ.
+    if folder.parent.resolve() == DECKS.resolve() and folder.name not in ARCHIVED:
+        baseline = json.loads((ROOT / "public-talk-title-digests.json").read_text()).get(folder.name)
+        if not baseline or edition["file"] not in baseline["pptx"]:
+            raise ValueError(f"{folder.name}: confirm all page titles before adding a new edition")
+        names = json.loads((folder / "outline.json").read_text())["sources"]
+        for lang, expected in baseline["outline"].items():
+            tree = read_markdown(contained_file(folder, names[lang]))
+            check_title_baseline(f"{folder.name}/{lang}", expected,
+                                 [title for _, title in outline_leaves(tree["children"])])
+        source = contained_file(folder, edition["file"])
+        check_title_baseline(source.name, baseline["pptx"][source.name], list(presentation_titles(source)))
     language = edition.get("match_outline_titles")
     if language is None:
         return
@@ -118,6 +186,8 @@ def manifest(key):
 
 
 def validate(key):
+    if key in ARCHIVED:
+        check_archive(DECKS / key)
     spec = manifest(key)
     outputs = set()
     for edition in spec["editions"]:
@@ -186,9 +256,10 @@ def main():
     tag.add_argument("tag")
     args = parser.parse_args()
     if args.command == "check":
-        for entry in sorted(DECKS.glob("*/deck.json")):
-            validate(entry.parent.name)
-            print(entry.parent.name)
+        registered = {entry.parent.name for entry in DECKS.glob("*/deck.json")}
+        for key in sorted(registered | ARCHIVED.keys()):
+            validate(key)
+            print(key)
     elif args.command == "build":
         build(args.deck, args.out, args.pdf)
     else:

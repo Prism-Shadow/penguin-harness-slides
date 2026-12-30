@@ -1,6 +1,6 @@
 # PenguinHarness: Agent 应用的统一自进化底座
 
-[中文讲稿与可编辑幻灯片](PenguinHarness.pptx) · [中文大纲](docs/slide-outline.md) · [English outline](docs/slide-outline.en.md)
+[中文讲稿与可编辑幻灯片](PenguinHarness.pptx) · [中文大纲](docs/slide-outline.md) · [English outline](docs/slide-outline.en.md) · [逐页评审](docs/talk-review.zh.md)
 
 面向开发者与产品团队的通用技术分享。全程约 20 分钟，短讲可用第 1–6、11–18、28、30 页。第 3、7、11、22 页使用同一份可点击的目录，蓝色标出当前部分。每页备注包含讲述提示和适用的资料链接。
 
