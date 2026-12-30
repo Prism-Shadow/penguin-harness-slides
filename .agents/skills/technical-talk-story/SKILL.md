@@ -1,36 +1,61 @@
 ---
 name: technical-talk-story
-description: Plan or revise a LlamaFactory or PenguinHarness conference talk in this repository. Use when a product section needs a technical narrative, a program architecture diagram, and evidence the audience can inspect.
+description: Plan, adapt or review technical talks, competition briefings and investor decks, especially for LlamaFactory and PenguinHarness. Use for 技术演讲、赛题讲解、融资 BP、PPT 换模板、标题文案、机制图、产品演示、实验对照和逐页审稿。
 ---
 
-# Build a technical talk around a task
+# 从用户任务讲到技术验证
 
-For each product capability, outline three beats in the speaker’s order. Write down the concrete task, the component that changes how it is done, and the observation that would show it worked. In the PyTorch Day talk each beat gets one slide. Adapt the pacing to the event and preserve the event master and the speaker’s approved figures.
+先分清任务。写稿时先排问题和证据，再做页面。审稿时读真实投影片与备注，核对原始记录，给出页码、判断依据和改法。只要求评审时保留原稿。
 
-| Beat | What the audience should learn | Choose a visual that carries the explanation |
-| --- | --- | --- |
-| Motivation | Who has the problem? Which action is difficult or unreliable? | Show one recognisable moment. A code diff and a support queue can make the needs of two teams immediately legible. A short illustrated case works when the problem happens before a UI opens. |
-| Method | Which part of the system changes the outcome? | Draw the implementation boundaries. Name the file, interface, runtime or evaluator. Label arrows with what crosses a boundary. Include a feedback or fallback path when it explains the behavior. |
-| Result | What happened for a specific input, and against which baseline? | Show an actual output, a current English UI crop, a measured training curve, or an editable comparison. State the denominator, units, configuration and trade-off that govern the claim. |
+## 改稿先保住讲者已经选好的内容
 
-Carry the same example from problem to method to result when the evidence permits. For example, begin with a skill edit that fixes one support ticket and breaks another. Follow the edit through the optimizer and independent evaluators. Use a paired before/after run to measure the effect of the edit. If the available benchmark changes both the model and the harness, identify the two stacks and present that comparison as a separate result.
+- **分清哪一版管什么。** “图用这版，叙事用上版，套大会模板”就分别取图、取标题和页序、取母版。只换模板时保留原题、案例、方法细节、实验顺序、备注和跳转。空间不够先改构图。换硬件品牌时连图内标签和备注一起查，旧硬件的实测不能改名移植。
+- **按指定位置修改。** 讲者给了原句就原样用在指定页。“第二页的标题”不要挪到封面，“后面的展望”不要改写前面的框架介绍。交稿前对照本轮和前几轮仍有效的要求，特别检查曾被删掉又要求恢复的内容。
+- **按听众选叙事。** 开发者要看机制与复现条件，参赛者要知道做什么、交什么、怎么评，投资人要判断谁愿意付钱、效果如何、增长从哪里来。赛题、融资 BP 和产品演示见[不同听众的写法与画法](references/audience-examples.md)。只要大纲时，给按章节和页面展开的提纲，列出时间分配与证据链接。
 
-## Edit the projected slide
+## 串起一场框架技术报告
 
-Let the viewer’s task determine the caption. On the workbench slide, “Position a text box” names the action and the selection handles show what moves. Drop the extra “Presenton · canvas editor” line. Put the product name, version and source link in the speaker notes. A hypothetical support case can open with the proposed refund rule itself. Identify it as hypothetical in the notes. For a metric slide, put the count and unit together and move supplementary contributor counts or source commentary into the notes.
+1. **开场先交代我们在做什么。** 双框架报告直接介绍模型调优和 Agent 调优，讲清两者为什么都需要好的框架。第一张正文和开场讲稿用陈述句。进入技术章节后再用案例说明用户想完成什么、哪里失败、如何验证。
+2. **把目标和路径分开。** 目标是用户要保住什么、改善什么。路径是要改模型、执行流程，还是两者配合。两个方案可以服务同一目标。用同一个输入画出分歧，先让人看懂，再给技术名词。
+3. **让每一节回答一个问题。** 双框架技术演讲按[每个框架三问、每问三页](references/framework-talk.md)组织。每个框架的目录页一次列出三个问题，正文按背景、方法、效果各用一页。目录单列，联合实验放在两个框架之后。其他短讲可按时长合并，合并后重读衔接。
+4. **先讲通过条件，再揭结果。** 用同一输入、同一基线和同一判据。说清代价、样本、单位和适用范围。只在有证据时增加换模型、换平台等迁移检验。若缺实测，明示“假设”“估算”或“待验证”，写出下一步可执行的检查。
+5. **结尾按开场顺序逐项回答。** 每条保留一个动作、一项证据及其边界。可以回答“只验证了这一部分”。资源和二维码排在结论之后。
 
-At presentation size, read the title, look at the visual and read each line around it. Keep labels that identify an actor, operation, comparison, unit, estimate or condition that changes how a result should be read. Cut labels that only announce an example, describe the kind of graphic, or repeat a heading. Close the gap left by each deletion. Repeat this pass for each edition and its exported PDF.
+起标题或排版前，读[大会原题、分组标题与构图示例](references/conference-patterns.md)。沿用讲者选定的母版和插画。
 
-Keep release status, links to the full talk, and download, copy or edit controls on the archive website. Apply this to editable previews as well as the distributed PowerPoint and PDF. The community slide may carry the project links and QR codes requested by the speaker.
+## 先写标题，再决定图怎么排
 
-Fix the title, body origin, and folio to the same guides on content slides. When a section compares two implementations, keep each implementation in the same column and use the same color on the overview, architecture and benchmark pages. Move the pieces of a diagram together so its internal relationships survive alignment.
+- **一页只说清一件事。** 把希望听众记住的那句话写成主标题。目标页可用两个并列短语，分类页点明按什么分，方法页保留技术名，结果页说出变化及关键代价。不要把“背景介绍”“方案概述”“实验结果”直接当正文标题。
+- **让标题里的关系决定构图。** “同一输入，不同结果”就对齐输入、突出分歧。“三类方法”就让观众一眼数出三类，有共同上位概念的列共用一个组标题。“更省，但有代价”就把收益和代价并排展示。
+- **主标题、组标题、图注各说一层。** 主标题定范围或给判断，组标题说清每块改了什么，图注写测量对象、条件和数值。三层连读要逐步增加信息。中文技术总览可用“产品名 + 优化对象 + 技术路径”，英文优先用短动词和对称句式，保留同一个判断。
+- **只有承载结论的数字才进标题。** “发布当天”说明适配速度，“三类”决定阅读顺序，删掉就丢失重点。单次实验的 Token 数、分数和费用通常放图里。讲者已指定的原题优先保留。定稿时先只读全篇标题，再看每页的图能否逐一解释标题中的关键词。
 
-## Draw the scene in the approved Q-style
+## 为每个技术点写三种标题
 
-Use the support-policy illustration on slide 16 of the [PyTorch Day deck](../../../decks/pytorch-day-china-2026/) as the character reference. Draw compact, two- to three-head-tall figures with rounded silhouettes, dark navy outlines and simple faces. Show emotion through the eyebrows, mouth and pose. Use a white background with mint, lavender and small coral accents. Give the character one legible action and only the props needed to recognize it. For instance, the engineer edits one instruction between a successful receipt check and a failed billing case.
+目录负责提问。对每个问题，先把三页标题连读一遍。听众只听标题，也应说得出原来难在哪里、采用了什么方法、做完后能多办成什么事。
 
-Use this style across illustrated people and personified objects. For a software method, draw the actual components and label what crosses each boundary. For evidence, use an English UI crop showing the action, an editable chart or a table with the measured values. Keep enough UI chrome to recognize the tool and put its source in the notes.
+1. **背景写技术难点。** 直接点明原有做法遇到的阻力和代价，例如“手工调优 Agent 工作量大，每次改动都要反复验证”。用一张工单、一次失败或一笔开销说明难点。个案分数放进图里。
+2. **方法名放在标题里。** 用听众可以复述或检索的名称。把 “How one workbench reloads” 改成 “Hot Module Replacement (HMR) for workbenches”，中文写“工作台模块热替换（HMR）”。图中再讲如何热插拔。多种算法协作时可写“多 Agent 协同调优与 RSI 算法集成”。没有公认名称时，用具体技术动作概括做法，避免自造术语。
+3. **效果页用讲者的口吻说出主张（claim）。** 先说采用这个方法后，我们或用户能更快、更省地完成什么，再用具体案例证明。把“现已支持 Qwen4 的训练”改为“借助统一适配框架，我们快速支持了 Qwen4 微调”。正文交代复用了什么、花了多久、怎样验证。讲速度要注明计时起点和终点。讲性能要把基线、分母、代价和限制放在结论旁。模型与框架同时改变时，只能比较两套系统在该任务上的表现。
 
-For talks covering both projects, finish each project’s three capabilities before starting the joint experiment. In the experiment, name the actual model, dataset split and run behind each number. Keep a teaching example or separate parameter sweep identifiable throughout the story.
+**方法页改稿。** 先对照旧版方法图，保留关键组件、算法、箭头和失败分支。遮住正文看标题，再遮住标题看图。把案例换成同类的另一条工单，方法图仍应能解释处理过程。若图里只有本次补了哪两条规则，就把它移作例子，补回谁改规则、谁复测、什么结果会触发下一轮。最后查证效果页的主语、动词和适用范围。双语写法与完整示例见[六问稿](references/framework-talk.md)。
 
-Use the same page sequence in the English deck, branded edition and both nested-list outlines. Preserve one outline leaf per slide. Check the exported PDF at presentation size and exercise links and QR codes in the release artifact. The repository’s [publishing guide](../../../CONTRIBUTING.md) describes the existing checks and release commands.
+## 写投影上的字，画能检查的图
+
+- **标题让人记住观点，图表让人核对数字。** 设问集中在目录和转场。正文多用陈述句或方法名，少用聊天式提问。实验成本页可写“自主训练的运行成本与本地复现条件”，把 Token 用量、耗时、硬件和复现入口放到图里。只要求列本次开销时，不推演投资回报或部署门槛。
+- **能画关系就删掉解释关系的段落。** 双框架开场把产品名和标识放大。两行分别画“LlamaFactory → 模型调优 → 领域数据微调 → 新样本验证”和“PenguinHarness → 智能体调优 → 失败轨迹分析 → 工作流复测”。目录用“统一适配、显存优化、更易上手”这样的并列短语，具体问题写在下面。
+- **场景图讲一次具体经历，架构图讲通用机制。** 前者让观众看到哪里出了错，后者保留产品名、数据形态、组件分工和反馈路径。讲多模型就用大小不同的网络表现一个大模型调度多个小模型，标出各自的任务。讲 RSI 就画出评估结果如何改变下一轮训练或工作流。去掉动画后，静态 PDF 也要能沿箭头读完。
+- 画机制时沿着同一个文件、请求或样本走一遍。标清跨过边界的东西，必要时画出失败回路。画实验时固定左右次序、颜色和比较口径。把数字写在对应点或条上。示意图与实测结果分开标明。
+- **让图直接解释标题里的关键词。** 讲“透明”就展开一条可以检查的改动。画出指令文件、修改前后的两行内容和同一输入复测时的行为。讲“业务接入”就让数据走完一条跨系统路径，例如从 Gmail 读取续约日期，按规则找到采购负责人，再向 Slack 发提醒。最后遮住标题，请读者指出改动在哪里、对谁产生了什么影响。
+- 讲调优前后效果时用可编辑的分组柱状图，同一任务的两根柱子紧邻、从零起算，柱顶标原值。若还有不同系统的横评，另画一张，标清模型、框架、任务总数和费用。
+- 保持正文页标题、主体起点和页码的基准线。左上角留给项目标识，面包屑和进度标记放在同一行右上角。移动导航时同步更新 PPT 与 PDF 的点击区域。移动整组图形，保住连线和标签位置。缩小页面检查第一眼的主张，再按演示尺寸检查图例、截图和页脚。记录靠口播才能补上的信息。
+
+## 在本仓库落地
+
+- **先确认底稿和页码。** [昇腾开源大会](../../../decks/ascend-open-source-2026/)和 [PyTorch Day China 2026](../../../decks/pytorch-day-china-2026/) 已归档，只读参考。新活动单独成稿，保留讲者指定的原题、背景图、效果截图和实验页顺序。把变动限制在新稿，勿改动归档稿件及其目录。先列出新旧页码对照，导出后逐页比对需要原样保留的画面。
+- **保留项目进展。** LlamaFactory 三问讲完后单列近期社区动态。进入联合实验前保留两个项目的开源成绩，标明统计日期。实验页沿用获认可的标题，按操作和结果展开。结尾用官网、研究地图截图和社区入口。
+- 场景插画沿用 [PyTorch Day](../../../decks/pytorch-day-china-2026/) 第 16 页的 Q 版人物。两到三头身、海军蓝轮廓、白底，薄荷绿与淡紫辅以少量珊瑚色。用表情和姿势说清一个动作。方法页画实际组件。截图裁到能认出软件并看清动作，保留已批准的英文 UI，在备注中注明来源。
+- 沿用双项目讲稿时，先分别讲完每个项目的三项能力，再进入联合实验。退款工单、完整系统基准、调参对照和参考训练各自保留输入和实验身份。模型与 Harness 同时变化时只谈整套系统。区分验证集选阈值、测试集报结果和上线验收。
+- 配套中英文版按页对照标题含义、字号层级、图文位置和图表顺序。英文按自然技术表达重写。实验共用一份可追溯的记录，含模型与配置、数据集与划分、分母、基线、费用范围和带版本的来源。每页对应一个大纲叶节点。
+- 用户要求发布时，按[发布指南](../../../CONTRIBUTING.md)逐页核对 PPTX 和 PDF，实点链接、扫码并检查演示入口。只合入本次稿件及相关源文件和素材。先合入 `main`，再为已核对的合并提交打该稿件的版本标签。发布后核实远端 `main` 包含该提交，GitHub Release 上的 PPTX、PDF 和配套演示均可下载。
+- 审稿按[复核方法](references/review.md)走读。在仓库根目录运行 `python3 -m unittest discover -s tests`。自动检查之外，人工复核叙事、文案和图示。可对照 [PenguinHarness 逐页大纲](../../../decks/penguinharness/docs/slide-outline.md)与实际投影片走读。
