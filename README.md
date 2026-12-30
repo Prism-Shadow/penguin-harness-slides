@@ -8,7 +8,7 @@ Search the talk list by title or slide text. Open a talk for its outline, slide 
 | --- | --- | --- |
 | PenguinHarness: Agent 应用的统一自进化底座, Chinese | [General technical talk, 30 slides](decks/penguinharness/) | [Editable PPTX](decks/penguinharness/PenguinHarness.pptx) |
 | ModelScope AI Hackathon Tour 2027, Chinese | [工程推理与投研智能体的递归自我改进, 22 slides](decks/aiht-2027/) | [v0.1.0](https://github.com/Prism-Shadow/penguin-harness-slides/releases/tag/deck/aiht-2027/v0.1.0) |
-| MUSA Developer Conference 2026, Chinese | [LlamaFactory驱动RSI智能体自主训练, 36 slides](decks/musa-2026/) | [v0.1.1](https://github.com/Prism-Shadow/penguin-harness-slides/releases/tag/deck/musa-2026/v0.1.1) |
+| MUSA Developer Conference 2026, Chinese | [LlamaFactory 驱动 RSI 智能体自主训练, 36 slides](decks/musa-2026/) | [v0.1.2](https://github.com/Prism-Shadow/penguin-harness-slides/releases/tag/deck/musa-2026/v0.1.2) |
 | Ascend Open Source Software Conference, Chinese · Archived | [LlamaFactory × 昇腾](decks/ascend-open-source-2026/) | [v0.1.3](https://github.com/Prism-Shadow/penguin-harness-slides/releases/tag/deck/ascend-open-source-2026/v0.1.3) |
 | PyTorch Day China 2026, 20 minutes, English · Archived | [Conference and branded editions](decks/pytorch-day-china-2026/) | [v0.7.1](https://github.com/Prism-Shadow/penguin-harness-slides/releases/tag/deck/pytorch-day-china-2026/v0.7.1) |
 | PenguinHarness introduction, English | [Six-slide overview](decks/penguinharness-overview/) | [v0.1.0](https://github.com/Prism-Shadow/penguin-harness-slides/releases/tag/deck/penguinharness-overview/v0.1.0) |

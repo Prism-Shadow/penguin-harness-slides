@@ -1,8 +1,8 @@
-# LlamaFactory驱动RSI智能体自主训练
+# LlamaFactory 驱动 RSI 智能体自主训练
 
 MUSA 开发者大会 2026 · 郑耀威 · 中文技术演讲，共 36 页。
 
-[中文大纲](docs/slide-outline.md) · [English outline](docs/slide-outline.en.md) · [下载演讲稿与 PDF](https://github.com/Prism-Shadow/penguin-harness-slides/releases/tag/deck/musa-2026/v0.1.1)
+[中文大纲](docs/slide-outline.md) · [English outline](docs/slide-outline.en.md) · [下载演讲稿与 PDF](https://github.com/Prism-Shadow/penguin-harness-slides/releases/tag/deck/musa-2026/v0.1.2)
 
 | 页码 | 内容 |
 | --- | --- |
