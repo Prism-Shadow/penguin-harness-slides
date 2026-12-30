@@ -26,7 +26,7 @@
 
 ## 为仓库里的真实稿件加测试
 
-在仓库根目录运行 `python3 -m unittest discover -s tests -v`。参照[标题与大纲对齐测试](../../../../tests/test_title_alignment.py)，为新稿中最容易发生的错误补充检查。不要把另一场报告的页数、配色或业务名词设为通用规则。
+在仓库根目录运行 `python3 -m unittest discover -s tests -p 'test_technical_talk.py' -v`。案例见 [PenguinHarness 测试](../../../../tests/test_technical_talk.py)。增加新稿时选该稿最怕发生的错误，沿用[读图和对照检查](../../../../tests/talk_checks.py)。不要把另一场报告的页数、配色或业务名词设为通用规则。
 
 1. 从 PPTX 的放映关系找页面。只把观众能看到的标题、正文、表格和图表当成投影证据。检查问题出现在结果之前、同一件事跨页延续。
 2. 从有版本的源记录推导展示值，核对绝对值、单位与差值。保留一份最小的离线数值样本和出处。遇到来源不一致先记入评审，避免把存疑表述写死成通过条件。

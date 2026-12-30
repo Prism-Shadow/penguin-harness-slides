@@ -81,4 +81,4 @@
 | 方法 | 多 Agent 协同调优与 RSI 算法集成 | Multi-agent tuning with RSI algorithms |
 | 效果 | 优化工作流程可以提高 DeepSeek 的决策得分 | DeepSeek scored higher after workflow tuning |
 
-复核时先只读目录和每组三页的标题。听众应能指出难点、复述方法名、说明做完有什么用。再检查方法图的箭头、实际输入、数据单位与限制。在仓库根目录运行 `python3 scripts/catalog.py check` 检查已登记的稿件。双语稿并排核对每页标题、图表数据和跳转目标。标题是否有说服力、图示和截图在投影上是否可读仍需人工检查。
+复核时先只读目录和每组三页的标题。听众应能指出难点、复述方法名、说明做完有什么用。再检查方法图的箭头、实际输入、数据单位与限制。用 `python3 tests/test_framework_story.py dist/PenguinHarness-RSI-2026-12-16.pptx` 检查单独的活动稿，用 `python3 tests/test_framework_story.py 中文稿.pptx 英文稿.pptx` 检查配套双语稿。标题是否有说服力、图示和截图在投影上是否可读仍需人工检查。

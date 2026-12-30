@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -6,7 +7,7 @@ import unittest
 from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from catalog import check_title_source
+from catalog import check_title_source, check_title_baseline
 
 
 class TitleAlignmentTest(unittest.TestCase):
@@ -37,6 +38,13 @@ class TitleAlignmentTest(unittest.TestCase):
                 z.writestr(f"ppt/slides/{part}.xml", f'<p:sld xmlns:p="{p}" xmlns:a="{a}"><p:cSld><p:spTree>'
                            f'<p:sp><p:nvSpPr>{props}</p:nvSpPr><p:txBody>{text}</p:txBody></p:sp>'
                            '</p:spTree></p:cSld></p:sld>')
+
+    def test_changed_or_added_title_requires_approval(self):
+        approved = [hashlib.sha256(t.encode()).hexdigest() for t in ["A", "RSI 测试"]]
+        check_title_baseline("zh", approved, ["A", "RSI 测试"])
+        for draft in (["A", "RSI测试"], ["A", "RSI 测试", "B"], ["A"]):
+            with self.assertRaisesRegex(ValueError, "speaker"):
+                check_title_baseline("zh", approved, draft)
 
     def test_manifest_order_and_split_cover(self):
         check_title_source(self.folder, self.edition)

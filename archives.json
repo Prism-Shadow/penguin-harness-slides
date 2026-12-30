@@ -1,0 +1,23 @@
+{
+  "ascend-open-source-2026": {
+    "LlamaFactory-Ascend-RSI-2026-12-12.pptx": "6ce73c76f8ee3a90ce14eae3bbe576f735a613b8228dffdb1f740f4d7dace981",
+    "README.md": "dc79c9c0b16367dcfeb8280b5fd26b9152472fd492f5c72fc1d300ba3450666e",
+    "RELEASE.md": "2fbada4103458ee5cfca33d4a849599ed57af1eb7f1f72713270902b6406a720",
+    "deck.json": "9a7c7c7ed051d43d7b1690d1f769c63d756eb11d6a896bf398cc7300ca23ceb0",
+    "docs/slide-outline.en.md": "855cb9c448760bb06f755955cb0f88942a0ec6bf63cc4a4e88cd1dd53dc66a45",
+    "docs/slide-outline.md": "18972b4a560278e7a712af8fe9d5e9ec4e71c5a229e07279356163f6ec6561ec",
+    "outline.json": "ff46de21834fef63a342c76ae5f7722b365df677dbd72ec00280246f4030f25c"
+  },
+  "pytorch-day-china-2026": {
+    "PenguinHarness-edition.pptx": "a9cad9de64d1b92d8f653b3ab5c3bab3633861f6af5609dc82c7413577c9aac6",
+    "PyTorch-Day-China-2026.pptx": "ae4be39b5470823fe2edea91694f113f7613f4c8a24e0a7706581cce92fe5ce8",
+    "README.md": "32f9c7f98aa19c2362936f8a42f48ba689874e9cee6fe587e40620f4d8b341ba",
+    "RELEASE.md": "2aef6b30dc8cb52687b7f321d17e794e08f36d8fe3e9eeb39cf06eeebd18b393",
+    "data/cli-smoke-run.json": "2b7f52c79b60a6032470a1c33cd110732c4a31c578fce1399cf5d3fea362828c",
+    "data/github-stars.csv": "2e04982cd3c805456424121d5a1a47afe7b616128444411dc74ffbc76789f916",
+    "deck.json": "65b2539c6e6e2e581609d0d31520ca995bcc02ef02f4ba0ca29b7cbc3277fe0c",
+    "docs/slide-outline.en.md": "07f5174db0980dfb02d16b3b44fa728d2d5bf33a6c5529d118582089f749f666",
+    "docs/slide-outline.md": "4288db7201df51d3fc864d44934241858998589651e066d5c1c52f188d1e2ae8",
+    "outline.json": "697dfd8d334a9fabe1f4881d82b62e567be5e6bf728c62c85613d025df505d14"
+  }
+}

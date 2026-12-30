@@ -16,7 +16,7 @@ from urllib.parse import quote
 from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
 
-from catalog import ID, PPT, check_title_source, contained_file
+from catalog import ARCHIVED, ID, PPT, check_archive, check_title_source, contained_file
 from markdown_outline import read_markdown
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,18 +24,22 @@ ASSETS = Path(__file__).resolve().parent / "site_assets"
 LANGUAGES = {"zh": "zh-CN", "en": "en"}
 COPY = {
     "en": {
+        "archived": "Archived",
         "previous": "Previous image", "next": "Next image",
         "short_search": "Search", "gallery": "Gallery", "framework": "Outline", "search": "Search talks and slides", "empty": "No matching talks", "save": "Download PNG", "close": "Close",
         "library": "Talks", "release": "released", "count": "{n} slides",
         "unknown": "Date unconfirmed", "switch": "Language", "jump": "Go to slide", "download": "PPTX",
+        "approval": "The speaker must supply and confirm titles for each change or new slide in each language.",
         "edit": "Edit outline", "skip": "Skip to content", "theme": "Appearance", "notes": "Slide notes", "section": "Slides",
         "copy": "Copy title", "copy_outline": "Copy outline", "edit_title": "Edit title", "brand_edition": "Brand edition",
     },
     "zh": {
+        "archived": "已归档",
         "previous": "上一张", "next": "下一张",
         "short_search": "搜索", "gallery": "画廊", "framework": "目录", "search": "搜索演讲和幻灯片", "empty": "没有匹配的演讲", "save": "下载 PNG", "close": "关闭",
         "library": "演讲列表", "release": "发布", "count": "{n} 页",
         "unknown": "日期待定", "switch": "语言", "jump": "跳至页码", "download": "PPTX",
+        "approval": "改标题或新增页须由讲者逐页给出并确认标题原文，中英文分别确认。",
         "edit": "编辑大纲", "skip": "跳到正文", "theme": "切换外观", "notes": "逐页摘要", "section": "演讲",
         "copy": "复制标题", "copy_outline": "复制大纲", "edit_title": "编辑标题", "brand_edition": "品牌版",
     },
@@ -107,6 +111,7 @@ def pair_nodes(zh, en, location):
 
 
 def read_deck(folder):
+    check_archive(folder)
     if not ID.fullmatch(folder.name):
         raise ValueError(f"{folder}: invalid deck ID")
     path = folder / "outline.json"
@@ -227,7 +232,7 @@ def title_tools(title_id, title, lang, edit_url=None, line=None):
         label = escape(f'{copy["edit_title"]} · {title}')
         fragment = f'#L{line}' if line else ""
         button += (f'<a class="edit-title" href="{edit_url}{fragment}" aria-label="{label}" '
-                   f'title="{copy["edit_title"]}">{icon("edit")}</a>')
+                   f'title="{copy["edit_title"]} · {copy["approval"]}">{icon("edit")}</a>')
     return f'<span class="title-tools">{button}</span>'
 
 
@@ -267,9 +272,10 @@ def index_content(decks, lang, route):
     rows = []
     for deck in decks:
         href = relative(page, page_path(lang, deck))
+        status = f' · {copy["archived"]}' if deck.key in ARCHIVED else ""
         rows.append(f'''<li id="{deck.key}"><a class="entry-link" href="{href}">
 <span class="entry-title">{escape(deck.title[lang])}</span>
-<span class="entry-info">{escape(deck.event[lang])} · {copy["count"].format(n=deck.count)}</span>
+<span class="entry-info">{escape(deck.event[lang])} · {copy["count"].format(n=deck.count)}{status}</span>
 <span class="entry-date">{date_html(deck, lang)}</span></a></li>''')
     search = relative(page, Path(f"assets/search-{lang}.js"))
     return f'''<main id="main" class="shell index" tabindex="-1">
@@ -314,7 +320,9 @@ def outline_content(deck, lang, repository, route, notes=False):
     copy = COPY[lang]
     page = page_path(route, deck, notes)
     path = source_path(deck, lang)
-    edit_url = f'https://github.com/{repository}/edit/{path}'
+    edit_url = None if deck.key in ARCHIVED else f'https://github.com/{repository}/edit/{path}'
+    edit_link = (f'<a class="edit-outline" href="{edit_url}" title="{copy["approval"]}">{icon("edit")}{copy["edit"]}</a>'
+                 if edit_url else f'<span class="archived">{copy["archived"]}</span>')
     nodes = render_outline(deck, lang, notes, edit_url)
     downloads = []
     for i, file in enumerate(deck.editions):
@@ -338,7 +346,7 @@ def outline_content(deck, lang, repository, route, notes=False):
 <div class="tools"><div class="links">{"".join(downloads)}
 <a class="view-link" href="{relative(page, page_path(lang, deck, not notes))}">{copy["framework" if notes else "notes"]}</a>
 <button class="copy-outline" type="button" hidden>{icon("copy")}{copy["copy_outline"]}</button>
-<a class="edit-outline" href="{edit_url}">{icon("edit")}{copy["edit"]}</a></div>
+{edit_link}</div>
 <form class="jump-form" hidden><label for="jump-page">{copy["jump"]}</label>
 <input id="jump-page" class="jump" type="number" inputmode="numeric" min="1" max="{deck.count}" placeholder="1–{deck.count}" required>
 <button type="submit" aria-label="{copy["jump"]}">→</button></form></div>
@@ -392,6 +400,10 @@ def build(root, out, repository="Prism-Shadow/penguin-harness-slides"):
     folder = root.resolve() / "decks"
     if not folder.is_dir():
         raise ValueError(f"{folder}: missing deck directory")
+    if root.resolve() == ROOT:
+        for key in ARCHIVED:
+            if not (folder / key).is_dir():
+                raise ValueError(f"Missing archive: {key}")
     decks = []
     for project in sorted(folder.iterdir()):
         if not project.is_dir():
