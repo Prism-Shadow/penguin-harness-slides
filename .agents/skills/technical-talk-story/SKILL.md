@@ -1,36 +1,31 @@
 ---
 name: technical-talk-story
-description: Plan or revise a LlamaFactory or PenguinHarness conference talk in this repository. Use when a product section needs a technical narrative, a program architecture diagram, and evidence the audience can inspect.
+description: Plan, write, draw or review a technical conference presentation, especially LlamaFactory or PenguinHarness. Use for 技术演讲、PPT 叙事、标题文案、机制图、实验对照 and slide-by-slide audits against the conference examples.
 ---
 
-# Build a technical talk around a task
+# 从用户任务讲到技术验证
 
-For each product capability, outline three beats in the speaker’s order. Write down the concrete task, the component that changes how it is done, and the observation that would show it worked. In the PyTorch Day talk each beat gets one slide. Adapt the pacing to the event and preserve the event master and the speaker’s approved figures.
+先分清任务。写稿时先排问题和证据，再做页面。审稿时读真实投影片与备注，核对原始记录，给出页码、判断依据和改法。只要求评审时保留原稿。
 
-| Beat | What the audience should learn | Choose a visual that carries the explanation |
-| --- | --- | --- |
-| Motivation | Who has the problem? Which action is difficult or unreliable? | Show one recognisable moment. A code diff and a support queue can make the needs of two teams immediately legible. A short illustrated case works when the problem happens before a UI opens. |
-| Method | Which part of the system changes the outcome? | Draw the implementation boundaries. Name the file, interface, runtime or evaluator. Label arrows with what crosses a boundary. Include a feedback or fallback path when it explains the behavior. |
-| Result | What happened for a specific input, and against which baseline? | Show an actual output, a current English UI crop, a measured training curve, or an editable comparison. State the denominator, units, configuration and trade-off that govern the claim. |
+## 串起整场报告
 
-Carry the same example from problem to method to result when the evidence permits. For example, begin with a skill edit that fixes one support ticket and breaks another. Follow the edit through the optimizer and independent evaluators. Use a paired before/after run to measure the effect of the edit. If the available benchmark changes both the model and the harness, identify the two stacks and present that comparison as a separate result.
+1. **从用户卡住的一步开始。** 写出谁想做什么、哪里失败、到哪里查结果。例如顾客换货，模型解释了条款，订单系统里却找不到申请。
+2. **把目标和路径分开。** 目标是用户要保住什么、改善什么。路径是要改模型、执行流程，还是两者配合。两个方案可以服务同一目标。用同一个输入画出分歧，先让人看懂，再给技术名词。
+3. **让每一节回答一个问题。** 动机、机制、结果可以分三页，也可以在一页中并列。若需要 PPT 目录，在同一份目录中突出本节问题。每节末尾指出尚未解决的一件事，下一节接着答。短讲删页后重读这些衔接。
+4. **先讲通过条件，再揭结果。** 用同一输入、同一基线和同一判据。说清代价、样本、单位和适用范围。只在有证据时增加换模型、换平台等迁移检验。若缺实测，明示“假设”“估算”或“待验证”，写出下一步可执行的检查。
+5. **结尾按开场顺序逐项回答。** 每条保留一个动作、一项证据及其边界。可以回答“只验证了这一部分”。资源和二维码排在结论之后。
 
-## Edit the projected slide
+要复用现场报告的节奏、文案和构图，读[15 张参考图的拆解与写画示例](references/conference-patterns.md)。采纳其中适合这份证据的部分，尊重既有母版和讲者选定的插画。
 
-Let the viewer’s task determine the caption. On the workbench slide, “Position a text box” names the action and the selection handles show what moves. Drop the extra “Presenton · canvas editor” line. Put the product name, version and source link in the speaker notes. A hypothetical support case can open with the proposed refund rule itself. Identify it as hypothetical in the notes. For a metric slide, put the count and unit together and move supplementary contributor counts or source commentary into the notes.
+## 写投影上的字，画能检查的图
 
-At presentation size, read the title, look at the visual and read each line around it. Keep labels that identify an actor, operation, comparison, unit, estimate or condition that changes how a result should be read. Cut labels that only announce an example, describe the kind of graphic, or repeat a heading. Close the gap left by each deletion. Repeat this pass for each edition and its exported PDF.
+- 标题说出一个判断或一个能回答的问题。结果页把结论写上去。图中标动作、对象与数值，页脚留给解释、边界或下一问。删掉重复图名和重复标题的句子。正文讲清会改变结论的前提，版本、原始链接和补充细节放入备注。
+- 画机制时沿着同一个文件、请求或样本走一遍。标清跨过边界的东西，必要时画出失败回路。画实验时固定左右次序、颜色和比较口径。把数字写在对应点或条上。示意图与实测结果分开标明。
+- 保持正文页标题、主体起点和页码的基准线。移动整组图形，保住连线和标签位置。缩小页面检查第一眼的主张，再按演示尺寸检查图例、截图和页脚。记录靠口播才能补上的信息。
 
-Keep release status, links to the full talk, and download, copy or edit controls on the archive website. Apply this to editable previews as well as the distributed PowerPoint and PDF. The community slide may carry the project links and QR codes requested by the speaker.
+## 在本仓库落地
 
-Fix the title, body origin, and folio to the same guides on content slides. When a section compares two implementations, keep each implementation in the same column and use the same color on the overview, architecture and benchmark pages. Move the pieces of a diagram together so its internal relationships survive alignment.
-
-## Draw the scene in the approved Q-style
-
-Use the support-policy illustration on slide 16 of the [PyTorch Day deck](../../../decks/pytorch-day-china-2026/) as the character reference. Draw compact, two- to three-head-tall figures with rounded silhouettes, dark navy outlines and simple faces. Show emotion through the eyebrows, mouth and pose. Use a white background with mint, lavender and small coral accents. Give the character one legible action and only the props needed to recognize it. For instance, the engineer edits one instruction between a successful receipt check and a failed billing case.
-
-Use this style across illustrated people and personified objects. For a software method, draw the actual components and label what crosses each boundary. For evidence, use an English UI crop showing the action, an editable chart or a table with the measured values. Keep enough UI chrome to recognize the tool and put its source in the notes.
-
-For talks covering both projects, finish each project’s three capabilities before starting the joint experiment. In the experiment, name the actual model, dataset split and run behind each number. Keep a teaching example or separate parameter sweep identifiable throughout the story.
-
-Use the same page sequence in the English deck, branded edition and both nested-list outlines. Preserve one outline leaf per slide. Check the exported PDF at presentation size and exercise links and QR codes in the release artifact. The repository’s [publishing guide](../../../CONTRIBUTING.md) describes the existing checks and release commands.
+- 场景插画沿用 [PyTorch Day](../../../decks/pytorch-day-china-2026/) 第 16 页的 Q 版人物。两到三头身、海军蓝轮廓、白底，薄荷绿与淡紫辅以少量珊瑚色。用表情和姿势说清一个动作。方法页画实际组件。截图裁到能认出软件并看清动作，保留已批准的英文 UI，在备注中注明来源。
+- 沿用双项目讲稿时，先分别讲完每个项目的三项能力，再进入联合实验。退款工单、完整系统基准、调参对照和参考训练各自保留输入和实验身份。模型与 Harness 同时变化时只谈整套系统。区分验证集选阈值、测试集报结果和上线验收。
+- 各语言及品牌版保持页序一致，每页对应一个大纲叶节点。发布状态和编辑、下载入口放在网站上。按[发布指南](../../../CONTRIBUTING.md)检查导出 PDF、链接和二维码。
+- 审稿按[复核方法](references/review.md)走读。在仓库根目录运行 `python3 -m unittest discover -s tests`。测试覆盖已编码的事实和版式关系，另给叙事、文案、图示三项人工结论。可参考[30 页中文版实评](../../../decks/penguinharness/docs/talk-review.zh.md)。

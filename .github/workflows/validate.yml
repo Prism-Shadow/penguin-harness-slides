@@ -16,3 +16,5 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" > "$RUNNER_TEMP/source.tar.gz"
           tar -xzf "$RUNNER_TEMP/source.tar.gz" --strip-components=1
       - run: python3 scripts/catalog.py check
+      - name: Check talk evidence, titles and site behavior
+        run: python3 -m unittest discover -s tests -v
